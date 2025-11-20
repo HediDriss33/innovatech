@@ -67,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         Publier
                     </button>
                     
-                    <a href="forum.php" class="cta-button" style="background: transparent; border: 1px solid hsl(var(--border)); text-align: center;">
+                    <a href="forum.php" class="cta-button" style="background: #6c757d; border: none; text-align: center;">
                         Annuler
                     </a>
                 </div>
