@@ -81,10 +81,10 @@ class UtilisateurC {
         $req = $db->query($sql);
         return $req->fetch()['total'];
     }
-
-    // 2. AFFICHER tous les joueurs (Jointure Utilisateur + Joueur)
+    // Modifie cette fonction existante pour ajouter u.is_banned
     public function afficherJoueurs() {
-        $sql = "SELECT u.id_utilisateur, u.email, u.date_inscription, j.pseudo, j.niveau 
+        // Ajout de u.is_banned dans le SELECT
+        $sql = "SELECT u.id_utilisateur, u.email, u.date_inscription, u.is_banned, j.pseudo, j.niveau 
                 FROM utilisateur u 
                 JOIN joueur j ON u.id_utilisateur = j.id_utilisateur
                 ORDER BY u.date_inscription DESC";
@@ -142,22 +142,22 @@ class UtilisateurC {
     }
     // Dans Controller/UtilisateurC.php
 
-    // METTRE À JOUR LE PROFIL COMPLET (Utilisateur + Joueur)
-    public function miseAJourProfil($id, $nom, $prenom, $pseudo, $bio, $avatar = null) {
+    // METTRE À JOUR LE PROFIL COMPLET (Utilisateur + Joueur)et (Avec Email ajouté)
+    public function miseAJourProfil($id, $nom, $prenom, $email, $pseudo, $bio, $avatar = null) {
         $db = Config::getConnexion();
         try {
-            // 1. Update Table Utilisateur (Nom, Prénom)
-            $sql1 = "UPDATE utilisateur SET nom = :nom, prenom = :prenom WHERE id_utilisateur = :id";
+            // 1. Update Table Utilisateur (Nom, Prénom ET EMAIL)
+            $sql1 = "UPDATE utilisateur SET nom = :nom, prenom = :prenom, email = :email WHERE id_utilisateur = :id";
             $req1 = $db->prepare($sql1);
             $req1->execute([
                 'nom' => $nom,
                 'prenom' => $prenom,
+                'email' => $email, // <-- Ajout ici
                 'id' => $id
             ]);
 
-            // 2. Update Table Joueur (Pseudo, Bio)
+            // 2. Update Table Joueur (Pseudo, Bio, Avatar)
             if ($avatar) {
-                // Si on change l'avatar
                 $sql2 = "UPDATE joueur SET pseudo = :pseudo, bio = :bio, avatar = :avatar WHERE id_utilisateur = :id";
                 $req2 = $db->prepare($sql2);
                 $req2->execute([
@@ -166,10 +166,12 @@ class UtilisateurC {
                     'avatar' => $avatar,
                     'id' => $id
                 ]);
-            if (session_status() === PHP_SESSION_NONE) session_start();
-            $_SESSION['avatar'] = $avatar; // On met à jour l'image en session
+                
+                // Mise à jour session avatar
+                if (session_status() === PHP_SESSION_NONE) session_start();
+                $_SESSION['avatar'] = $avatar;
+                
             } else {
-                // Si on garde l'ancien avatar
                 $sql2 = "UPDATE joueur SET pseudo = :pseudo, bio = :bio WHERE id_utilisateur = :id";
                 $req2 = $db->prepare($sql2);
                 $req2->execute([
@@ -179,7 +181,7 @@ class UtilisateurC {
                 ]);
             }
 
-            // Mettre à jour la session pour le pseudo affiché dans le header
+            // Mise à jour session pseudo
             if (session_status() === PHP_SESSION_NONE) session_start();
             $_SESSION['pseudo'] = $pseudo;
 
@@ -211,6 +213,68 @@ class UtilisateurC {
         } catch (Exception $e) {
             die('Erreur: ' . $e->getMessage());
         }
+    }
+    // 1. Vérifier l'email et enregistrer le token
+    public function updateToken($email, $token) {
+        $db = Config::getConnexion();
+        // Le token expire dans 1 heure
+        $sql = "UPDATE utilisateur SET token = :token, token_expire = DATE_ADD(NOW(), INTERVAL 1 HOUR) WHERE email = :email";
+        $req = $db->prepare($sql);
+        $req->execute(['token' => $token, 'email' => $email]);
+        return $req->rowCount(); // Retourne 1 si l'email existe et a été mis à jour
+    }
+
+    // 2. Vérifier si le token est valide (existe et pas expiré)
+    public function verifierToken($token) {
+        $db = Config::getConnexion();
+        $sql = "SELECT * FROM utilisateur WHERE token = :token AND token_expire > NOW()";
+        $req = $db->prepare($sql);
+        $req->execute(['token' => $token]);
+        return $req->fetch();
+    }
+
+    // 3. Changer le mot de passe avec le token
+    public function resetPassword($token, $password) {
+        $db = Config::getConnexion();
+        $mdp_hache = password_hash($password, PASSWORD_DEFAULT);
+        
+        // On met à jour le mdp et on vide le token pour qu'il ne soit plus utilisable
+        $sql = "UPDATE utilisateur SET mot_de_pass = :mdp, token = NULL, token_expire = NULL WHERE token = :token";
+        $req = $db->prepare($sql);
+        $req->execute(['mdp' => $mdp_hache, 'token' => $token]);
+    }
+    public function recupererToken($email) {
+        $db = Config::getConnexion();
+        
+        // 1. Vérifier si l'email existe
+        $sqlCheck = "SELECT id_utilisateur FROM utilisateur WHERE email = :email";
+        $reqCheck = $db->prepare($sqlCheck);
+        $reqCheck->execute(['email' => $email]);
+        
+        if ($reqCheck->rowCount() > 0) {
+            // 2. Générer le token ici (car ta fonction updateToken attendait qu'on lui donne)
+            $token = bin2hex(openssl_random_pseudo_bytes(32));
+            
+            // 3. Mise à jour avec TES noms de colonnes (token, token_expire)
+            $sql = "UPDATE utilisateur SET token = :token, token_expire = DATE_ADD(NOW(), INTERVAL 1 HOUR) WHERE email = :email";
+            $req = $db->prepare($sql);
+            $req->execute(['token' => $token, 'email' => $email]);
+
+            return $token; // On retourne le token pour l'envoi par mail
+        }
+        return false;
+    }
+    // --- GESTION DU BANISSEMENT ---
+    public function bannirJoueur($id) {
+        $db = Config::getConnexion();
+        
+        // On inverse l'état : 
+        // Si is_banned = 0, il devient 1. 
+        // Si is_banned = 1, il devient 0 (Déban).
+        $sql = "UPDATE utilisateur SET is_banned = 1 - is_banned WHERE id_utilisateur = :id";
+        
+        $req = $db->prepare($sql);
+        $req->execute(['id' => $id]);
     }
 }
 

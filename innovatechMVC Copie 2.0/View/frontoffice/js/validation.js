@@ -68,13 +68,38 @@ document.addEventListener("DOMContentLoaded", function() {
                 else if (password.value.length < 6) showError("password", "Min. 6 caractères.");
                 else clearError("password");
             }
-
+            // Validation CAPTCHA (Nouveau)
+            const captchaInput = document.getElementById("captcha");
+            if (captchaInput) {
+                // On trouve le span d'erreur associé (error-captcha)
+                const errorCaptcha = document.getElementById("error-captcha");
+                
+                if (captchaInput.value.trim() === "") {
+                    captchaInput.style.borderColor = "#ff4444";
+                    if(errorCaptcha) {
+                        errorCaptcha.innerText = "Veuillez entrer le code de sécurité.";
+                        errorCaptcha.style.color = "#ff4444";
+                    }
+                    isValid = false;
+                } else if (captchaInput.value.length !== 6) {
+                    // Optionnel : vérifier la longueur
+                    captchaInput.style.borderColor = "#ff4444";
+                    if(errorCaptcha) {
+                        errorCaptcha.innerText = "Le code doit faire 6 caractères.";
+                        errorCaptcha.style.color = "#ff4444";
+                    }
+                    isValid = false;
+                } else {
+                    // Reset style
+                    captchaInput.style.borderColor = "hsl(157 100% 50%)";
+                    if(errorCaptcha) errorCaptcha.innerText = "";
+                }
+            }
             if (!isValid) {
                 e.preventDefault();
             }
         });
     }
-
     // Appliquer la validation sur les deux formulaires possibles
     validateForm("authForm"); // Login / Register
     validateForm("editForm"); // Edit Profile

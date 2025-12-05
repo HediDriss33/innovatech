@@ -190,10 +190,11 @@ $nombreJoueurs = $userC->countJoueurs();
                             <th>Pseudo</th>
                             <th>Email</th>
                             <th>Niveau</th>
+                            <th>Statut</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id>
                         <?php if (count($listeJoueurs) > 0): ?>
                             <?php foreach ($listeJoueurs as $joueur): ?>
                             <tr>

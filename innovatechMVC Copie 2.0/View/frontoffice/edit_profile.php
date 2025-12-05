@@ -13,25 +13,21 @@ $joueur = $userC->recupererJoueur($_SESSION['id']);
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $nom = $_POST['nom'];
     $prenom = $_POST['prenom'];
+    $email = $_POST['email']; // <-- Récupération de l'email
     $pseudo = $_POST['pseudo'];
     $bio = $_POST['bio'];
     $avatarName = null;
 
-    // Gestion de l'upload d'image
+    // Gestion Upload Avatar
     if (isset($_FILES['avatar']) && $_FILES['avatar']['error'] == 0) {
-        $uploadDir = 'uploads/';
-        // On génère un nom unique pour éviter les conflits
         $fileExt = pathinfo($_FILES['avatar']['name'], PATHINFO_EXTENSION);
         $avatarName = uniqid() . '.' . $fileExt;
-        
-        // Déplacement du fichier
-        move_uploaded_file($_FILES['avatar']['tmp_name'], $uploadDir . $avatarName);
+        move_uploaded_file($_FILES['avatar']['tmp_name'], 'uploads/' . $avatarName);
     }
 
-    // Mise à jour via le contrôleur
-    $userC->miseAJourProfil($_SESSION['id'], $nom, $prenom, $pseudo, $bio, $avatarName);
+    // Appel de la fonction mise à jour (avec l'email en 4ème paramètre)
+    $userC->miseAJourProfil($_SESSION['id'], $nom, $prenom, $email, $pseudo, $bio, $avatarName);
     
-    // Retour au profil
     header('Location: profile.php');
     exit();
 }
@@ -64,7 +60,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <div class="glass-card glow-border" style="padding: 3rem; max-width: 600px; margin: 0 auto;">
             <h2 class="glow-text" style="text-align: center; margin-bottom: 2rem;">Modifier mes informations</h2>
 
-            <!-- ID authForm utilisé pour le JS de validation existant, ou un nouveau -->
             <form id="editForm" action="" method="POST" enctype="multipart/form-data">
                 
                 <div class="form-group">
@@ -90,11 +85,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     <span id="error-prenom" class="error-text"></span>
                 </div>
 
+                <!-- NOUVEAU CHAMP EMAIL -->
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="text" name="email" id="email" class="form-control" value="<?php echo htmlspecialchars($joueur['email']); ?>">
+                    <span id="error-email" class="error-text"></span>
+                </div>
+
                 <div class="form-group">
                     <label for="bio">Bio</label>
-                    <textarea name="bio" id="bio" class="form-control">
-                        <?php echo htmlspecialchars(!empty($joueur['bio']) ? $joueur['bio'] : ''); ?>
-                    </textarea>
+                    <!-- Correction PHP 5.6 pour la bio -->
+                    <textarea name="bio" id="bio" class="form-control"><?php echo htmlspecialchars(!empty($joueur['bio']) ? $joueur['bio'] : ''); ?></textarea>
                 </div>
 
                 <div style="display: flex; gap: 10px;">
@@ -106,7 +107,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </div>
     </main>
 
-    <!-- On réutilise le même fichier JS, mais on va le mettre à jour juste en dessous -->
     <script src="js/validation.js"></script>
 </body>
 </html>
