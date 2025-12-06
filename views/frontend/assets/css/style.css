@@ -1,0 +1,286 @@
+html, body {
+    height: 100%; 
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: #001f3f; 
+    color: #b0c4de; 
+    font-family: 'Arial', sans-serif;
+    line-height: 1.6;
+    display: flex;
+    flex-direction: column;
+}
+
+h1, h2, h3 {
+    color: #00FFFF; /* Couleur d'accentuation Cyberpunk */
+    text-shadow: 0 0 3px rgba(0, 255, 255, 0.5);
+}
+.glow-text {
+    /* Ajout d'une classe spécifique pour l'effet de lueur sur les titres */
+    text-shadow: 0 0 5px #00FFFF, 0 0 10px #00FFFF, 0 0 15px rgba(0, 255, 255, 0.8);
+    color: white; /* Pour mieux faire ressortir l'ombre */
+}
+
+.neon-text {
+    /* Pour les chiffres importants (dashboard) */
+    color: #FF4136; /* Rouge Néon Vif */
+    text-shadow: 0 0 5px #FF4136;
+    font-weight: bold;
+}
+
+/* Layout */
+/* #content-wrapper a été supprimé car l'ID n'est pas utilisé dans le HTML, et sa logique est gérée par body/main */
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    
+    /* CORRECTION 3: Permet au conteneur principal de prendre l'espace restant et de pousser le footer */
+    flex-grow: 1;
+}
+
+/* --- Navigation --- */
+header {
+    background: rgba(0, 0, 0, 0.5); 
+    box-shadow: 0 2px 10px rgba(0, 255, 255, 0.2);
+    margin-bottom: 20px;
+}
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+.logo {
+    font-size: 2rem;
+    font-weight: bold;
+    text-decoration: none;
+    color: #00FFFF;
+}
+.navbar a { 
+    color: #b0c4de;
+    text-decoration: none;
+    margin-left: 20px;
+    transition: color 0.3s;
+}
+.navbar a:hover {
+    color: #00FFFF;
+    text-shadow: 0 0 5px #00FFFF;
+}
+
+/* --- Cartes et Effet Glassmorphism --- */
+.glass-card {
+    background: rgba(4, 44, 44, 0.4); /* Fond sombre/bleu-vert transparent */
+    border-radius: 15px;
+    backdrop-filter: blur(8px); /* Flou plus prononcé pour le glassmorphism */
+    -webkit-backdrop-filter: blur(8px); 
+    border: 1px solid rgba(135, 206, 235, 0.3); /* Bordure bleu clair */
+    padding: 20px;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3); /* Ombre légère */
+}
+
+/* --- Formulaires (Admin & Participation) --- */
+.form-container {
+    max-width: 600px;
+    margin: 2rem auto;
+}
+
+.form-group { 
+    margin-bottom: 1rem; 
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+/* Pour les champs côte à côte (nom/prénom) */
+.form-row {
+    display: flex;
+    gap: 20px;
+}
+.form-row .form-group {
+    flex: 1;
+}
+
+.form-container label {
+    font-weight: bold;
+    color: #00FFFF;
+    margin-top: 10px;
+}
+
+.form-control, .form-control-file, .form-container select, .form-container textarea {
+    padding: 10px;
+    border: 1px solid #00FFFF;
+    border-radius: 5px;
+    background-color: rgba(0, 0, 0, 0.7); /* Fond plus sombre pour le contraste */
+    color: #b0c4de;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    width: 100%;
+    box-sizing: border-box; 
+}
+
+.form-control:focus, .form-control-file:focus, .form-container textarea:focus {
+    border-color: #FF4136; /* Accentuation sur le focus */
+    box-shadow: 0 0 8px #FF4136;
+    outline: none;
+}
+/* Style pour les messages d'erreur de validation PHP */
+.error-box {
+    border: 2px solid #FF4136 !important;
+    color: #FF4136;
+}
+.error-box ul {
+    margin-bottom: 0;
+}
+
+/* --- Boutons --- */
+.cta-button {
+    background-color: #FF4136; /* Rouge (Principal) */
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s, box-shadow 0.3s;
+    display: inline-block; 
+    text-align: center;
+    margin-right: 10px; /* Sépare des autres boutons */
+}
+.cta-button:hover {
+    background-color: #e03a31;
+    box-shadow: 0 0 10px #FF4136;
+}
+
+.action-button {
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    text-decoration: none;
+    text-align: center;
+    font-weight: bold;
+    transition: background-color 0.3s, box-shadow 0.3s;
+    display: inline-block;
+}
+
+/* Boutons de petite taille (simule btn-sm) */
+.action-button.btn-sm {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.85rem;
+}
+
+/* Couleurs des boutons d'action */
+.btn-warning { background-color: #00FFFF; color: #001f3f; border: none; }
+.btn-warning:hover { background-color: #00dcdc; box-shadow: 0 0 10px #00FFFF; }
+
+.btn-danger { background-color: #FF4136; color: white; border: none; }
+.btn-danger:hover { background-color: #e03a31; box-shadow: 0 0 10px #FF4136; }
+
+/* 🟢 AJOUT : Couleur verte pour succès/édition */
+.btn-success { background-color: #4CAF50; color: white; border: none; }
+.btn-success:hover { background-color: #3e8e41; box-shadow: 0 0 10px rgba(76, 175, 80, 0.5); }
+
+.btn-secondary { background-color: #333; color: #b0c4de; border: none; }
+.btn-secondary:hover { background-color: #555; }
+
+
+/* --- Utilitaires de Layout (AJOUT DE CLASSES MANQUANTES) --- */
+.d-flex { display: flex; }
+.justify-content-between { justify-content: space-between; }
+.mb-3 { margin-bottom: 1rem; }
+.mb-4 { margin-bottom: 1.5rem; }
+.mb-5 { margin-bottom: 3rem; } 
+.mt-3 { margin-top: 1rem; }
+.mt-4 { margin-top: 1.5rem; } 
+
+/* Ligne de séparation néon */
+.neon-divider {
+    border: 0;
+    height: 1px;
+    background: linear-gradient(to right, rgba(0, 255, 255, 0), #00FFFF, rgba(0, 255, 255, 0));
+    box-shadow: 0 0 8px #00FFFF;
+    margin: 40px 0;
+}
+
+
+/* --- Admin Dashboard & Tables --- */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+.stat-card {
+    /* Utilise l'effet glassmorphism (voir .glass-card) */
+    text-align: center;
+}
+
+.links-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+/* Cible la classe .data-table */
+.data-table { 
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.data-table th, .data-table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid rgba(135, 206, 235, 0.2);
+}
+
+.data-table th {
+    background-color: rgba(0, 255, 255, 0.1);
+    color: #00FFFF;
+    font-weight: bold;
+}
+
+.data-table tbody tr:hover {
+    background-color: rgba(0, 255, 255, 0.05);
+} 
+/* Style pour la note d'avertissement */
+.text-warning {
+    color: #FF4136; /* Utilise la couleur néon rouge pour l'alerte */
+    margin-bottom: 15px;
+    font-style: italic;
+}
+
+
+/* --- Pied de page (Footer) --- */
+.footer { 
+    padding: 20px 0;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.5);
+    border-top: 1px solid rgba(0, 255, 255, 0.2);
+    
+    /* CORRECTION 4: Pousse le footer vers le bas, qu'il y ait beaucoup ou peu de contenu */
+    margin-top: auto; 
+}
+
+/* --- Media Queries pour la Responsivité --- */
+@media (max-width: 768px) {
+    .form-row {
+        flex-direction: column;
+        gap: 0;
+    }
+    .navbar {
+        flex-direction: column;
+        text-align: center;
+    }
+    .navbar a {
+        margin: 0 10px;
+        display: inline-block;
+    }
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
