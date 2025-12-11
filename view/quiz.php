@@ -3,9 +3,7 @@ require_once __DIR__ . "/../view/config.php";
 
 $pdo = config::getConnexion();
 
-
 $odds = $pdo->query("SELECT DISTINCT odd FROM question ORDER BY odd ASC")->fetchAll();
-
 
 $odd_names = [
     4  => "🌱 Éducation de qualité",
@@ -18,11 +16,11 @@ $selected_odd = $_GET['odd'] ?? null;
 $current_index = intval($_GET['q'] ?? 0);
 
 if ($selected_odd) {
+
     $q = $pdo->prepare("SELECT * FROM question WHERE odd = :o ORDER BY id_question ASC");
     $q->execute(["o" => $selected_odd]);
     $questions = $q->fetchAll();
 
-    
     if ($current_index >= count($questions)) {
 
         $score = $_GET['score'] ?? 0;
@@ -35,6 +33,21 @@ if ($selected_odd) {
             <meta charset='UTF-8'>
             <title>Résultat du Quiz</title>
             <link rel='stylesheet' href='../style/style_dark.css'>
+            <style>
+                .volume-box {
+                    display:flex;
+                    align-items:center;
+                    gap:10px;
+                    margin-left:20px;
+                }
+                .vol-icon {
+                    font-size:20px;
+                    color:white;
+                }
+                #volumeSlider {
+                    width:120px;
+                }
+            </style>
         </head>
 
         <body>
@@ -42,12 +55,29 @@ if ($selected_odd) {
         <header class='header'>
             <div class='nav-container'>
                 <a href='../index.html' class='logo'>INNOVATECH</a>
+
                 <nav>
                     <a href='../index.html' class='neon-line'>Accueil</a>
                     <a href='quiz.php' class='neon-line'>Quiz</a>
                 </nav>
+
+                <div class='volume-box'>
+                    <span class='vol-icon'>🔊</span>
+                    <input type='range' id='volumeSlider' min='0' max='1' step='0.01' value='0.5'>
+                </div>
             </div>
         </header>
+
+        <audio id='quizMusic' autoplay loop>
+            <source src='quiz_music.mp3' type='audio/mpeg'>
+        </audio>
+
+        <script>
+            const music = document.getElementById('quizMusic');
+            const volume = document.getElementById('volumeSlider');
+            music.volume = 0.5;
+            volume.addEventListener('input', ()=> music.volume = volume.value );
+        </script>
 
         <div class='end-screen'>
             <h1 class='end-title'>Quiz terminé 🎉</h1>
@@ -60,15 +90,13 @@ if ($selected_odd) {
         </div>
 
         </body>
-        </html>
-        ";
+        </html>";
         exit;
     }
 
-    
+    // load current question
     $current_question = $questions[$current_index];
 
-    
     $r = $pdo->prepare("SELECT * FROM reponse WHERE id_question = :id ORDER BY id_reponse ASC");
     $r->execute(["id" => $current_question["id_question"]]);
     $reponses = $r->fetchAll();
@@ -80,22 +108,60 @@ if ($selected_odd) {
     <meta charset="UTF-8">
     <title>Quiz ODD – INNOVATECH</title>
     <link rel="stylesheet" href="../style/style_dark.css">
+
+    <style>
+        .volume-box {
+            display:flex;
+            align-items:center;
+            gap:10px;
+            margin-left:20px;
+        }
+        .vol-icon {
+            font-size:20px;
+            color:white;
+        }
+        #volumeSlider {
+            width:120px;
+        }
+    </style>
 </head>
 
 <body>
 
 <header class="header">
     <div class="nav-container">
+
         <a href="../index.html" class="logo">INNOVATECH</a>
+
         <nav>
             <a href="../index.html" class="neon-line">Accueil</a>
             <a href="quiz.php" class="neon-line">Quiz</a>
         </nav>
+
+        <div class="volume-box">
+            <span class="vol-icon">🔊</span>
+            <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.5">
+        </div>
+
     </div>
 </header>
 
-<?php if (!$selected_odd): ?>
+<!-- AUDIO -->
+<audio id="quizMusic" autoplay loop>
+    <source src="quiz_music.mp3" type="audio/mpeg">
+</audio>
 
+<script>
+    const music = document.getElementById("quizMusic");
+    const volume = document.getElementById("volumeSlider");
+    music.volume = 0.5;
+
+    volume.addEventListener("input", () => {
+        music.volume = volume.value;
+    });
+</script>
+
+<?php if (!$selected_odd): ?>
 
 <div class="odd-buttons">
     <?php foreach ($odds as $o): ?>
@@ -138,8 +204,7 @@ function selectAnswer(el, isCorrect) {
     selected.classList.add("selected");
 
     if (isCorrect == 1) {
-        let scoreBox = document.getElementById("scoreInput");
-        scoreBox.value = parseInt(scoreBox.value) + 1;
+        document.getElementById("scoreInput").value++;
     }
 }
 </script>
