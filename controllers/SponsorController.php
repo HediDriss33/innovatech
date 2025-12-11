@@ -1,162 +1,44 @@
 <?php
 declare(strict_types=1);
+
 class SponsorController {
     
-    private PDO $pdo;
     private SponsorModel $sponsorModel;
-    private EventModel $eventModel; 
-    private string $project_root_path; 
+    private EventModel $eventModel;
+    private string $project_root_path;
 
-    public function __construct(PDO $pdo) {
-        if (ob_get_length() === 0) {
-            ob_start();
-        }
-
-        if (session_status() == PHP_SESSION_NONE) {
-            session_start();
-        }
-
-        $this->pdo = $pdo;
-        $this->project_root_path = dirname(__DIR__); 
-        
-        try {
-            $this->sponsorModel = new SponsorModel($pdo);
-            $this->eventModel = new EventModel($pdo); 
-        } catch (Error $e) {
-            error_log("Erreur Fatale à l'initialisation du Modèle : " . $e->getMessage());
-            die("Erreur Fatale : Un Modèle (SponsorModel ou EventModel) n'a pas pu être chargé. " . $e->getMessage());
-        }
+    // Le constructeur reçoit les Models
+    public function __construct(SponsorModel $sponsorModel, EventModel $eventModel, string $project_root_path) {
+        $this->sponsorModel = $sponsorModel;
+        $this->eventModel = $eventModel;
+        $this->project_root_path = $project_root_path;
     }
 
-    private function generateRedirectUrl(string $entity, string $action = 'index', array $params = []): string {
-        global $BASE_URL_ROOT;
-        $root = $BASE_URL_ROOT ?? '/';
-        $url = $root . "index.php?entity={$entity}&action={$action}";
-        foreach ($params as $key => $value) {
-            $url .= "&" . urlencode((string)$key) . "=" . urlencode((string)$value);
-        }
-        return $url;
-    }
-    private function redirect(string $entity, string $action = 'index', array $params = []): void {
-        if (ob_get_length() > 0) {
-            ob_end_clean(); 
-        }
-        $redirectUrl = $this->generateRedirectUrl($entity, $action, $params);
-        header('Location: ' . $redirectUrl);
-        exit;
-    }
+    // --- CRUD : Index ---
+    /**
+     * Affiche la liste des sponsors (ou le formulaire d'association si l'action est 'association').
+     */
     public function index(): void {
-        global $BASE_URL, $BASE_URL_ROOT;
-
-        $sponsors = $this->sponsorModel->getAll(); 
-        
-        $status = $_GET['status'] ?? null;
-        $message = $_GET['message'] ?? null;
-
-        extract([
-            'sponsors' => $sponsors,
-            'status' => $status,
-            'message' => $message,
-            'title' => 'Gestion des Sponsors',
-            'action' => 'index', 
-            'BASE_URL' => $BASE_URL,
-            'BASE_URL_ROOT' => $BASE_URL_ROOT,
-        ]);
-
+        $sponsors = $this->sponsorModel->getAll();
+        $title = "Liste des Sponsors";
         $view_path = $this->project_root_path . '/views/backend/admin/sponsors/index.php';
-        if (!file_exists($view_path)) {
-            die("ERREUR FATALE: La vue Index Sponsors est introuvable. Chemin vérifié: " . $view_path);
-        }
-        require_once $view_path;
-    }
-    public function association(): void {
-        global $BASE_URL, $BASE_URL_ROOT;
-        $selected_event_id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
         
-        $events = $this->eventModel->getAll(); 
-        $all_sponsors = $this->sponsorModel->getAll(); 
-
-        $associated_ids = []; 
-        if (is_int($selected_event_id) && $selected_event_id > 0) {
-            $associated_ids = $this->sponsorModel->getAssociatedSponsorIds($selected_event_id); 
-        }
-
-        $message = $_GET['message'] ?? null;
-        $status = $_GET['status'] ?? null;
-        
-        extract([
-            'events' => $events, 
-            'all_sponsors' => $all_sponsors, 
-            'associated_ids' => $associated_ids, 
-            'selected_event_id' => $selected_event_id, 
-            'title' => "Associer les Sponsors aux Événements",
-            'message' => $message,
-            'status' => $status,
-            'action' => 'association', 
-            'sponsors' => [], 
-            'BASE_URL' => $BASE_URL,
-            'BASE_URL_ROOT' => $BASE_URL_ROOT,
-        ]);
-        
-        $view_path = $this->project_root_path . '/views/backend/admin/sponsors/index.php';
-        if (!file_exists($view_path)) {
-            die("ERREUR FATALE: La vue Association Sponsors est introuvable. Chemin vérifié: " . $view_path);
-        }
-        require $view_path; 
+        extract(compact('sponsors', 'title'));
+        require $view_path;
     }
 
-    public function save_association(): void {
-        
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            $this->redirect('sponsor', 'index');
-            return;
-        }
-        
-        $eventId = filter_input(INPUT_POST, 'event_id', FILTER_VALIDATE_INT);
-        $sponsorIds = filter_input(INPUT_POST, 'sponsors', FILTER_SANITIZE_NUMBER_INT, FILTER_REQUIRE_ARRAY) ?? [];
-        
-        if (!$eventId) {
-            $message = urlencode('Erreur: ID événement manquant.');
-            $this->redirect('sponsor', 'association', ['status' => 'error', 'message' => $message]);
-            return;
-        }
-        
-        $success = true;
-        $message = urlencode('Associations mises à jour avec succès.');
-        
-        try {
-            $this->sponsorModel->clearAssociationsByEvent($eventId);
-            if (!empty($sponsorIds)) {
-                foreach ($sponsorIds as $sponsorId) {
-                    $id = (int)$sponsorId;
-                    if ($id > 0) {
-                        if (!$this->sponsorModel->associateEvent($id, $eventId)) {
-                            $success = false;
-                            $message = urlencode('Erreur lors de l\'association du sponsor ID ' . $id . '.');
-                            break; 
-                        }
-                    }
-                }
-            }
-        } catch (Exception $e) {
-            $success = false;
-            $message = urlencode('Erreur critique lors de l\'enregistrement : ' . $e->getMessage());
-            error_log("Association Error: " . $e->getMessage());
-        }
-        
-        $status = $success ? 'success' : 'error';
-        $this->redirect('sponsor', 'association', ['status' => $status, 'message' => $message, 'id' => $eventId]);
-    }
+    // --- CRUD : Edit ---
     public function edit(): void {
         global $BASE_URL;
-
+        
         $sponsor = null;
         $sponsorId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
         
         if ($sponsorId) {
             $sponsor = $this->sponsorModel->getById($sponsorId);
             if (!$sponsor) {
-                $this->redirect('sponsor', 'index', ['status' => 'error', 'message' => urlencode('Sponsor non trouvé.')]);
+                // Utilisation de redirectWithStatus
+                $this->redirectWithStatus(false, 'Sponsor non trouvé.', 'sponsor', 'index');
                 return;
             }
             $title = 'Éditer le Sponsor : ' . htmlspecialchars($sponsor['nom_sponsor']);
@@ -173,15 +55,15 @@ class SponsorController {
         
         $view_path = $this->project_root_path . '/views/backend/admin/sponsors/edit.php';
         if (!file_exists($view_path)) {
-             die("ERREUR FATALE: La vue Edit Sponsor est introuvable. Chemin vérifié: " . $view_path);
+            die("ERREUR FATALE: La vue Edit Sponsor est introuvable. Chemin vérifié: " . $view_path);
         }
         require_once $view_path;
     }
-    
+
+    // --- CRUD : Save ---
     public function save(): void {
-        
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            $this->redirect('sponsor', 'index');
+            $this->redirectWithStatus(false, 'Méthode non autorisée.', 'sponsor', 'index');
             return;
         }
 
@@ -190,48 +72,135 @@ class SponsorController {
             'nom_sponsor' => filter_input(INPUT_POST, 'nom_sponsor', FILTER_SANITIZE_FULL_SPECIAL_CHARS), 
             'montant_sponsor' => filter_input(INPUT_POST, 'montant_sponsor', FILTER_VALIDATE_FLOAT) ?? 0.0, 
             'site_web' => filter_input(INPUT_POST, 'site_web', FILTER_SANITIZE_URL),
-            'contact_email' => filter_input(INPUT_POST, 'contact_email', FILTER_VALIDATE_EMAIL),
         ];
-
-        if (empty($data['nom_sponsor']) || $data['montant_sponsor'] === false) {
-            $action = $data['sponsor_id'] ? 'edit' : 'edit';
-            $params = ['status' => 'error', 'message' => urlencode('Le nom du sponsor et un montant valide sont requis.')];
-            if ($data['sponsor_id']) {
-                $params['id'] = $data['sponsor_id'];
-            }
-            $this->redirect('sponsor', $action, $params);
+        
+        $errors = [];
+        if (empty($data['nom_sponsor'])) {
+            $errors[] = 'Le nom du sponsor est requis.';
+        }
+        if (empty($data['site_web'])) {
+            $errors[] = 'Un site web est requis.';
+        }
+        
+        if (!empty($errors)) {
+            $error_msg = implode(' | ', $errors);
+            $id = $data['sponsor_id'] ?? null;
+            // Utilisation de redirectWithError pour rediriger vers la page d'édition avec l'ID
+            $this->redirectWithError($error_msg, $id, 'sponsor', 'edit'); 
             return;
         }
 
         $message = '';
         $success = false;
         
-        if (!$data['sponsor_id']) {
-            $success = $this->sponsorModel->create($data);
-            $message = $success ? 'Sponsor créé avec succès.' : 'Erreur critique lors de la création du sponsor.';
-        } else {
-            $success = $this->sponsorModel->update($data);
-            $message = $success ? 'Sponsor mis à jour avec succès.' : 'Erreur lors de la mise à jour du sponsor.';
+        try {
+            if (!$data['sponsor_id']) {
+                $success = $this->sponsorModel->create($data);
+                $message = $success ? 'Sponsor créé avec succès.' : 'Erreur SQL lors de la création du sponsor.';
+            } else {
+                $success = $this->sponsorModel->update($data);
+                $message = $success ? 'Sponsor mis à jour avec succès.' : 'Erreur lors de la mise à jour du sponsor.';
+            }
+        } catch (Exception $e) {
+            error_log("Sponsor save error: " . $e->getMessage());
+            $success = false;
+            $message = 'Erreur critique de base de données. (Vérifiez le message exact dans vos logs)'; 
         }
-
-        $status = $success ? 'success' : 'error';
-        $this->redirect('sponsor', 'index', ['status' => $status, 'message' => urlencode($message)]);
-    }
-    
-    public function delete(): void {
         
+        $this->redirectWithStatus($success, $message, 'sponsor', 'index');
+    }
+
+    // --- CRUD : Delete ---
+    public function delete(): void {
         $sponsorId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
         
         if (!$sponsorId) {
-            $this->redirect('sponsor', 'index', ['status' => 'error', 'message' => urlencode('ID manquant pour la suppression.')]);
+            $this->redirectWithStatus(false, 'ID manquant pour la suppression.', 'sponsor', 'index');
             return;
         }
 
         $success = $this->sponsorModel->delete($sponsorId);
         
-        $status = $success ? 'success' : 'error';
-        $message = $success ? urlencode('Sponsor supprimé avec succès.') : urlencode('Erreur lors de la suppression du sponsor. (Vérifiez les clés étrangères dans la DB)');
+        $message = $success ? 'Sponsor supprimé avec succès.' : 'Erreur lors de la suppression du sponsor. (Vérifiez les clés étrangères dans la DB)';
         
-        $this->redirect('sponsor', 'index', ['status' => $status, 'message' => $message]);
+        $this->redirectWithStatus($success, $message, 'sponsor', 'index');
+    }
+
+    // --- LOGIQUE D'ASSOCIATION ---
+
+    /**
+     * Affiche l'interface d'association Sponsor <-> Événement.
+     */
+    public function association(): void {
+        $title = "Gestion des Associations Sponsors/Événements";
+        $events = $this->eventModel->getAll(); 
+        $all_sponsors = $this->sponsorModel->getAll(); 
+        
+        $selected_event_id = isset($_GET['id']) ? (int)$_GET['id'] : null;
+        $associated_ids = []; 
+
+        if ($selected_event_id !== null && $selected_event_id > 0) {
+            $associated_ids = $this->sponsorModel->getAssociatedSponsorIds($selected_event_id);
+        }
+
+        $action = 'association'; 
+        $view_path = $this->project_root_path . '/views/backend/admin/sponsors/index.php';
+
+        extract(compact('title', 'events', 'all_sponsors', 'selected_event_id', 'associated_ids', 'action'));
+        require $view_path;
+    }
+
+    /**
+     * Gère la soumission du formulaire d'association.
+     */
+    public function save_association(): void {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirectWithError("Méthode de requête non valide pour l'association.", null, 'sponsor', 'association');
+            return;
+        }
+
+        $event_id = (int)($_POST['event_id'] ?? 0);
+        $sponsor_ids = $_POST['sponsors'] ?? []; 
+
+        if ($event_id <= 0) {
+            $this->redirectWithError("Événement non valide pour l'association.", null, 'sponsor', 'association');
+            return;
+        }
+
+        // 1. Convertir les IDs de sponsor en entiers
+        $sponsor_ids = array_map('intval', (array)$sponsor_ids);
+
+        // 2. Enregistrer l'association (le modèle vide et remplit)
+        $success = $this->sponsorModel->updateEventSponsors($event_id, $sponsor_ids);
+
+        $message = $success ? 
+                   "Associations de sponsors mises à jour avec succès pour l'événement ID: {$event_id}." : 
+                   "Erreur lors de la mise à jour des associations de sponsors.";
+
+        // Redirection vers l'interface d'association
+        $this->redirectWithStatus($success, $message, 'sponsor', 'association', ['id' => $event_id]);
+    }
+    
+    // --- METHODES UTILITAIRES ---
+    // Méthodes pour gérer les redirections
+    
+    private function redirectWithStatus(bool $success, string $message, string $entity, string $action, array $params = []): void {
+        $status = $success ? 'success' : 'error';
+        $params['status'] = $status;
+        $params['message'] = urlencode($message);
+
+        $query = http_build_query($params);
+        header("Location: index.php?entity={$entity}&action={$action}&{$query}");
+        exit;
+    }
+
+    private function redirectWithError(string $message, ?int $id = null, string $entity = 'sponsor', string $action = 'edit'): void {
+        $params = ['status' => 'error', 'message' => urlencode($message)];
+        if ($id !== null && $id > 0) {
+             $params['id'] = $id;
+        }
+        $query = http_build_query($params);
+        header("Location: index.php?entity={$entity}&action={$action}&{$query}");
+        exit;
     }
 }

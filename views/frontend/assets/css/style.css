@@ -1,286 +1,447 @@
-html, body {
-    height: 100%; 
-    margin: 0;
-    padding: 0;
+/* ==========================================================================
+   1. Importations et Directives Tailwind
+   ========================================================================== */
+   @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
+
+   /* Note: Ces directives sont pour un environnement Tailwind CSS.
+      Dans un projet HTML/CSS simple, elles ne seront pas interprétées. */
+   @tailwind base;
+   @tailwind components;
+   @tailwind utilities;
+   
+   /* ==========================================================================
+      2. InnovaTech Design System - Futuristic Dark Theme (Votre code)
+      ========================================================================== */
+   
+   /* Définition des variables de couleur et de style globales */
+   :root {
+     /* Dark Navy Base */
+     --background: 218 48% 7%;
+     --foreground: 0 0% 96%;
+   
+     /* Neon Green Accent */
+     --primary: 157 100% 50%;
+     --primary-foreground: 218 48% 7%;
+     --primary-glow: 157 100% 60%;
+   
+     /* Dark Cards */
+     --card: 220 45% 10%;
+     --card-foreground: 0 0% 96%;
+     --card-border: 220 40% 15%;
+   
+     /* Elevated Elements */
+     --popover: 220 45% 12%;
+     --popover-foreground: 0 0% 96%;
+   
+     /* Secondary Variants */
+     --secondary: 220 40% 15%;
+     --secondary-foreground: 0 0% 96%;
+   
+     /* Muted/Disabled States */
+     --muted: 220 40% 20%;
+     --muted-foreground: 220 20% 60%;
+   
+     /* Accent Highlights */
+     --accent: 157 100% 50%;
+     --accent-foreground: 218 48% 7%;
+   
+     /* Destructive/Error */
+     --destructive: 0 84% 60%;
+     --destructive-foreground: 0 0% 96%;
+   
+     /* Borders & Inputs */
+     --border: 220 40% 20%;
+     --input: 220 40% 15%;
+     --ring: 157 100% 50%;
+   
+     /* Gradients */
+     --gradient-primary: linear-gradient(135deg, hsl(157 100% 50%), hsl(180 100% 45%));
+     --gradient-dark: linear-gradient(180deg, hsl(220 45% 10%), hsl(220 48% 8%));
+     --gradient-glow: radial-gradient(circle at 50% 0%, hsl(157 100% 50% / 0.15), transparent 50%);
+   
+     /* Shadows & Glows */
+     --shadow-neon: 0 0 20px hsl(157 100% 50% / 0.3), 0 0 40px hsl(157 100% 50% / 0.1);
+     --shadow-card: 0 8px 32px hsl(0 0% 0% / 0.4);
+     --shadow-elevated: 0 12px 48px hsl(0 0% 0% / 0.6);
+   
+     /* Border Radius */
+     --radius: 1rem;
+     --radius-lg: 1.5rem;
+     --radius-xl: 2rem;
+   
+     /* Transitions */
+     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+     --transition-glow: box-shadow 0.3s ease, transform 0.3s ease;
+   }
+   
+   /* ==========================================================================
+      3. Styles de Base (Votre code)
+      ========================================================================== */
+   
+   /* Réinitialisation de base et styles du corps */
+   * {
+     border-color: hsl(var(--border));
+     box-sizing: border-box;
+   }
+   
+   body {
+     background-color: hsl(var(--background));
+     color: hsl(var(--foreground));
+     font-family: 'Inter', sans-serif;
+     background-image: var(--gradient-glow);
+     background-attachment: fixed;
+     margin: 0;
+     padding: 0;
+   }
+   
+   /* Styles de typographie pour les titres */
+   h1, h2, h3, h4, h5, h6 {
+     font-family: 'Montserrat', sans-serif;
+     font-weight: 700;
+   }
+   
+   /* ==========================================================================
+      4. Classes Utilitaires (Votre code)
+      ========================================================================== */
+   
+   .glow-text {
+     text-shadow: 0 0 20px hsl(157 100% 50% / 0.5);
+   }
+   
+   .glow-border {
+     box-shadow: 0 0 0 1px hsl(157 100% 50% / 0.3), var(--shadow-neon);
+   }
+   
+   .glass-card {
+     background: hsl(var(--card) / 0.6);
+     backdrop-filter: blur(12px);
+     border: 1px solid hsl(var(--card-border));
+   }
+   
+   .hover-glow {
+     transition: var(--transition-glow);
+   }
+   
+   .hover-glow:hover {
+     box-shadow: var(--shadow-neon);
+     transform: translateY(-2px);
+   }
+   
+   .neon-line {
+     position: relative;
+     padding-bottom: 4px; /* Ajout d'un peu d'espace pour la ligne */
+   }
+   
+   .neon-line::after {
+     content: '';
+     position: absolute;
+     bottom: 0; /* Positionné en bas */
+     left: 0;
+     width: 100%;
+     height: 2px;
+     background: var(--gradient-primary);
+     transform: scaleX(0);
+     transform-origin: left; /* Animation depuis la gauche */
+     transition: transform 0.3s ease;
+   }
+   
+   .neon-line:hover::after {
+     transform: scaleX(1);
+   }
+   
+   /* ==========================================================================
+      5. Styles de Mise en Page et Composants (Ajouts)
+      ========================================================================== */
+   
+   /* Conteneur principal */
+   .container {
+     max-width: 1200px;
+     margin: 0 auto;
+     padding: 0 2rem;
+   }
+   
+   /* En-tête et Navigation */
+   header {
+     padding: 1rem 0;
+     position: fixed;
+     width: 100%;
+     top: 0;
+     left: 0;
+     z-index: 1000;
+     /* La classe .glass-card est déjà sur le HTML pour l'effet de verre */
+   }
+   
+   nav {
+     display: flex;
+     justify-content: space-between;
+     align-items: center;
+   }
+   
+   .logo {
+     font-size: 1.5rem;
+     font-weight: 800;
+     text-decoration: none;
+     color: hsl(var(--primary));
+     /* La classe .glow-text est déjà sur le HTML */
+   }
+   
+   nav ul {
+     list-style: none;
+     display: flex;
+     gap: 2.5rem; /* Espace entre les liens */
+     margin: 0;
+     padding: 0;
+   }
+   
+   nav ul li a {
+     text-decoration: none;
+     color: hsl(var(--foreground));
+     font-weight: 600;
+     transition: var(--transition-smooth);
+   }
+   
+   nav ul li a:hover {
+     color: hsl(var(--primary));
+   }
+   
+   /* Bouton d'appel à l'action */
+   .cta-button {
+     background: var(--gradient-primary);
+     color: hsl(var(--primary-foreground));
+     padding: 0.75rem 1.5rem;
+     border-radius: var(--radius);
+     text-decoration: none;
+     font-weight: 700;
+     font-size: 0.9rem;
+   }
+   
+   /* Section Principale */
+   main {
+     padding-top: 120px; /* Espace pour l'en-tête fixe */
+   }
+   
+   /* Section Héros (Bannière d'accueil) */
+   .hero {
+     text-align: center;
+     padding: 6rem 0;
+   }
+   
+   .hero h1 {
+     font-size: clamp(2.5rem, 5vw, 4rem); /* Taille de police adaptative */
+     margin-bottom: 1rem;
+   }
+   
+   .hero p {
+     font-size: 1.25rem;
+     color: hsl(var(--muted-foreground));
+     margin-bottom: 2.5rem;
+     max-width: 600px;
+     margin-left: auto;
+     margin-right: auto;
+   }
+   
+   .cta-button-large {
+     background: var(--gradient-primary);
+     color: hsl(var(--primary-foreground));
+     padding: 1rem 2.5rem;
+     border-radius: var(--radius);
+     text-decoration: none;
+     font-size: 1.1rem;
+     font-weight: 700;
+   }
+   
+   /* Section de Contenu en vedette (Cartes) */
+   .featured-content {
+     display: grid;
+     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+     gap: 2rem;
+     padding: 4rem 0;
+   }
+   
+   .card {
+     padding: 2rem;
+     border-radius: var(--radius-lg);
+     box-shadow: var(--shadow-card);
+     /* La classe .glass-card est déjà sur le HTML */
+   }
+   
+   .card h2 {
+     font-size: 1.75rem;
+     margin-top: 0;
+     margin-bottom: 1rem;
+     color: hsl(var(--primary));
+   }
+   
+   .card p {
+     color: hsl(var(--muted-foreground));
+   }
+   
+   /* Pied de page */
+   footer {
+     margin-top: 4rem;
+     padding: 2.5rem 0;
+     border-top: 1px solid hsl(var(--card-border));
+     /* La classe .glass-card est déjà sur le HTML */
+   }
+   
+   footer .container {
+     display: flex;
+     justify-content: space-between;
+     align-items: center;
+     flex-wrap: wrap; /* Pour une meilleure responsivité */
+     gap: 1rem;
+   }
+   
+   .social-links a {
+     color: hsl(var(--muted-foreground));
+     text-decoration: none;
+     margin-left: 1.5rem;
+     transition: var(--transition-smooth);
+   }
+   
+   .social-links a:hover {
+     color: hsl(var(--primary));
+   }
+   
+   /* Style pour le message d'erreur sous le champ */
+   .error-text {
+     color: hsl(var(--destructive)); /* Utilise la couleur rouge définie dans ton thème */
+     font-size: 0.85rem;
+     text-decoration: red;
+     margin-top: 0.25rem;
+     display: block;
+     font-weight: 500;
+     min-height: 1.2em; /* Garde l'espace pour éviter le décalage brutal */
+   }
+   
+   /* --- Nouveaux styles pour le Header Utilisateur --- */
+   
+   /* Bouton secondaire (Login/Logout) - contour seulement */
+   .cta-button-outline {
+       background: transparent;
+       color: hsl(var(--primary));
+       padding: 0.6rem 1.2rem;
+       border: 1px solid hsl(var(--primary));
+       border-radius: var(--radius);
+       text-decoration: none;
+       font-weight: 600;
+       font-size: 0.9rem;
+       transition: var(--transition-smooth);
+   }
+   
+   .cta-button-outline:hover {
+       background: hsl(var(--primary) / 0.1);
+       box-shadow: var(--shadow-neon);
+   }
+   
+   /* Conteneur profil utilisateur */
+   .user-profile {
+       display: flex;
+       align-items: center;
+       gap: 10px;
+   }
+   
+   /* Cercle Avatar (Première lettre) */
+   .avatar-circle {
+       width: 35px;
+       height: 35px;
+       background: var(--gradient-primary);
+       border-radius: 50%;
+       display: flex;
+       justify-content: center;
+       align-items: center;
+       color: hsl(var(--primary-foreground));
+       font-weight: 800;
+       font-size: 1.1rem;
+       box-shadow: 0 0 10px hsl(157 100% 50% / 0.5);
+       border: 1px solid hsl(var(--foreground));
+   }
+   
+   .user-pseudo {
+       font-weight: 600;
+       color: hsl(var(--foreground));
+   }
+   
+   /* --- Style pour l'avatar image dans le header --- */
+   
+   .header-avatar-img-container {
+       width: 35px;
+       height: 35px;
+       border-radius: 50%;
+       overflow: hidden; /* Coupe l'image si elle est carrée */
+       border: 1px solid hsl(var(--primary));
+       box-shadow: 0 0 8px hsl(var(--primary) / 0.6);
+       display: flex;
+       align-items: center;
+       justify-content: center;
+   }
+   
+   .header-avatar-img {
+       width: 100%;
+       height: 100%;
+       object-fit: cover; /* Garde les proportions sans déformer */
+   }
+   /* --- Styles spécifiques à la gestion des Sponsors et Tables --- */
+
+/* Onglet Actif (Rend le bouton d'onglet actif visible) */
+.tab-button.is-active {
+    background: var(--gradient-primary);
+    color: hsl(var(--primary-foreground));
+    box-shadow: var(--shadow-neon);
+    transform: scale(1.05);
 }
 
-body {
-    background-color: #001f3f; 
-    color: #b0c4de; 
-    font-family: 'Arial', sans-serif;
-    line-height: 1.6;
-    display: flex;
-    flex-direction: column;
+/* Liste des Checkboxes (Formulaire d'association) */
+.sponsor-checkbox-list {
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 1rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+    background: hsl(var(--card) / 0.5); /* Légèrement transparent */
 }
 
-h1, h2, h3 {
-    color: #00FFFF; /* Couleur d'accentuation Cyberpunk */
-    text-shadow: 0 0 3px rgba(0, 255, 255, 0.5);
-}
-.glow-text {
-    /* Ajout d'une classe spécifique pour l'effet de lueur sur les titres */
-    text-shadow: 0 0 5px #00FFFF, 0 0 10px #00FFFF, 0 0 15px rgba(0, 255, 255, 0.8);
-    color: white; /* Pour mieux faire ressortir l'ombre */
-}
-
-.neon-text {
-    /* Pour les chiffres importants (dashboard) */
-    color: #FF4136; /* Rouge Néon Vif */
-    text-shadow: 0 0 5px #FF4136;
-    font-weight: bold;
-}
-
-/* Layout */
-/* #content-wrapper a été supprimé car l'ID n'est pas utilisé dans le HTML, et sa logique est gérée par body/main */
-
-.container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 20px;
-    
-    /* CORRECTION 3: Permet au conteneur principal de prendre l'espace restant et de pousser le footer */
-    flex-grow: 1;
-}
-
-/* --- Navigation --- */
-header {
-    background: rgba(0, 0, 0, 0.5); 
-    box-shadow: 0 2px 10px rgba(0, 255, 255, 0.2);
-    margin-bottom: 20px;
-}
-.navbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 15px 20px;
-    max-width: 1200px;
-    margin: 0 auto;
-}
-.logo {
-    font-size: 2rem;
-    font-weight: bold;
-    text-decoration: none;
-    color: #00FFFF;
-}
-.navbar a { 
-    color: #b0c4de;
-    text-decoration: none;
-    margin-left: 20px;
-    transition: color 0.3s;
-}
-.navbar a:hover {
-    color: #00FFFF;
-    text-shadow: 0 0 5px #00FFFF;
-}
-
-/* --- Cartes et Effet Glassmorphism --- */
-.glass-card {
-    background: rgba(4, 44, 44, 0.4); /* Fond sombre/bleu-vert transparent */
-    border-radius: 15px;
-    backdrop-filter: blur(8px); /* Flou plus prononcé pour le glassmorphism */
-    -webkit-backdrop-filter: blur(8px); 
-    border: 1px solid rgba(135, 206, 235, 0.3); /* Bordure bleu clair */
-    padding: 20px;
-    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3); /* Ombre légère */
-}
-
-/* --- Formulaires (Admin & Participation) --- */
-.form-container {
-    max-width: 600px;
-    margin: 2rem auto;
-}
-
-.form-group { 
-    margin-bottom: 1rem; 
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-/* Pour les champs côte à côte (nom/prénom) */
-.form-row {
-    display: flex;
-    gap: 20px;
-}
-.form-row .form-group {
-    flex: 1;
-}
-
-.form-container label {
-    font-weight: bold;
-    color: #00FFFF;
-    margin-top: 10px;
-}
-
-.form-control, .form-control-file, .form-container select, .form-container textarea {
-    padding: 10px;
-    border: 1px solid #00FFFF;
-    border-radius: 5px;
-    background-color: rgba(0, 0, 0, 0.7); /* Fond plus sombre pour le contraste */
-    color: #b0c4de;
-    transition: border-color 0.3s, box-shadow 0.3s;
-    width: 100%;
-    box-sizing: border-box; 
-}
-
-.form-control:focus, .form-control-file:focus, .form-container textarea:focus {
-    border-color: #FF4136; /* Accentuation sur le focus */
-    box-shadow: 0 0 8px #FF4136;
-    outline: none;
-}
-/* Style pour les messages d'erreur de validation PHP */
-.error-box {
-    border: 2px solid #FF4136 !important;
-    color: #FF4136;
-}
-.error-box ul {
-    margin-bottom: 0;
-}
-
-/* --- Boutons --- */
-.cta-button {
-    background-color: #FF4136; /* Rouge (Principal) */
-    color: white;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 8px;
-    text-decoration: none;
-    font-weight: bold;
+.sponsor-checkbox-list label {
+    display: block;
+    margin-bottom: 0.5rem;
     cursor: pointer;
-    transition: background-color 0.3s, box-shadow 0.3s;
-    display: inline-block; 
-    text-align: center;
-    margin-right: 10px; /* Sépare des autres boutons */
-}
-.cta-button:hover {
-    background-color: #e03a31;
-    box-shadow: 0 0 10px #FF4136;
+    color: hsl(var(--foreground));
+    transition: color 0.2s;
 }
 
-.action-button {
-    padding: 0.6rem 1rem;
-    border-radius: 8px;
-    text-decoration: none;
-    text-align: center;
-    font-weight: bold;
-    transition: background-color 0.3s, box-shadow 0.3s;
-    display: inline-block;
+.sponsor-checkbox-list label:hover {
+    color: hsl(var(--primary));
 }
 
-/* Boutons de petite taille (simule btn-sm) */
-.action-button.btn-sm {
-    padding: 0.4rem 0.8rem;
-    font-size: 0.85rem;
+.sponsor-checkbox-list input[type="checkbox"] {
+    margin-right: 0.75rem;
+    accent-color: hsl(var(--primary)); 
 }
 
-/* Couleurs des boutons d'action */
-.btn-warning { background-color: #00FFFF; color: #001f3f; border: none; }
-.btn-warning:hover { background-color: #00dcdc; box-shadow: 0 0 10px #00FFFF; }
-
-.btn-danger { background-color: #FF4136; color: white; border: none; }
-.btn-danger:hover { background-color: #e03a31; box-shadow: 0 0 10px #FF4136; }
-
-/* 🟢 AJOUT : Couleur verte pour succès/édition */
-.btn-success { background-color: #4CAF50; color: white; border: none; }
-.btn-success:hover { background-color: #3e8e41; box-shadow: 0 0 10px rgba(76, 175, 80, 0.5); }
-
-.btn-secondary { background-color: #333; color: #b0c4de; border: none; }
-.btn-secondary:hover { background-color: #555; }
-
-
-/* --- Utilitaires de Layout (AJOUT DE CLASSES MANQUANTES) --- */
-.d-flex { display: flex; }
-.justify-content-between { justify-content: space-between; }
-.mb-3 { margin-bottom: 1rem; }
-.mb-4 { margin-bottom: 1.5rem; }
-.mb-5 { margin-bottom: 3rem; } 
-.mt-3 { margin-top: 1rem; }
-.mt-4 { margin-top: 1.5rem; } 
-
-/* Ligne de séparation néon */
-.neon-divider {
-    border: 0;
-    height: 1px;
-    background: linear-gradient(to right, rgba(0, 255, 255, 0), #00FFFF, rgba(0, 255, 255, 0));
-    box-shadow: 0 0 8px #00FFFF;
-    margin: 40px 0;
+/* Texte Néon et Avertissement */
+.text-neon {
+    color: hsl(var(--primary));
+    font-weight: 600;
 }
-
-
-/* --- Admin Dashboard & Tables --- */
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 20px;
-    margin-bottom: 30px;
-}
-.stat-card {
-    /* Utilise l'effet glassmorphism (voir .glass-card) */
-    text-align: center;
-}
-
-.links-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 15px;
-    margin-bottom: 30px;
-}
-
-/* Cible la classe .data-table */
-.data-table { 
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 20px;
-}
-
-.data-table th, .data-table td {
-    padding: 12px 15px;
-    text-align: left;
-    border-bottom: 1px solid rgba(135, 206, 235, 0.2);
-}
-
-.data-table th {
-    background-color: rgba(0, 255, 255, 0.1);
-    color: #00FFFF;
-    font-weight: bold;
-}
-
-.data-table tbody tr:hover {
-    background-color: rgba(0, 255, 255, 0.05);
-} 
-/* Style pour la note d'avertissement */
-.text-warning {
-    color: #FF4136; /* Utilise la couleur néon rouge pour l'alerte */
-    margin-bottom: 15px;
+.text-muted-warning {
+    color: hsl(var(--muted-foreground));
     font-style: italic;
 }
 
-
-/* --- Pied de page (Footer) --- */
-.footer { 
-    padding: 20px 0;
-    text-align: center;
-    background: rgba(0, 0, 0, 0.5);
-    border-top: 1px solid rgba(0, 255, 255, 0.2);
-    
-    /* CORRECTION 4: Pousse le footer vers le bas, qu'il y ait beaucoup ou peu de contenu */
-    margin-top: auto; 
+/* Alignement des boutons d'Action dans les tableaux */
+.action-cell {
+    display: flex;
+    gap: 0.75rem; /* Espace entre les boutons */
+    justify-content: center; /* Centrer les actions */
+    align-items: center;
 }
 
-/* --- Media Queries pour la Responsivité --- */
-@media (max-width: 768px) {
-    .form-row {
-        flex-direction: column;
-        gap: 0;
-    }
-    .navbar {
-        flex-direction: column;
-        text-align: center;
-    }
-    .navbar a {
-        margin: 0 10px;
-        display: inline-block;
-    }
-    .stats-grid {
-        grid-template-columns: 1fr;
-    }
+.action-cell .cta-button-outline {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.8rem;
+}
+
+/* Pour les grands tableaux, assure une bonne lisibilité */
+.data-table {
+    min-width: 800px; /* Assure que le tableau ne soit pas trop compressé */
 }

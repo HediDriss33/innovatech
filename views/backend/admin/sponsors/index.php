@@ -9,9 +9,13 @@ $sponsors = $sponsors ?? [];
 $title = $title ?? 'Gestion des Sponsors';
 $status = $status ?? $_GET['status'] ?? null;
 $message = $message ?? $_GET['message'] ?? null;
-$alert_class = ($status === 'success') ? 'alert-success' : 'alert-danger';
-$BASE_URL = $BASE_URL ?? '/views/frontend/'; 
-$BASE_URL_ROOT = $BASE_URL_ROOT ?? '/'; 
+
+$BASE_URL_ROOT = $BASE_URL_ROOT ?? '/innova_tech/'; 
+$BASE_URL = $BASE_URL_ROOT . 'views/frontend/'; 
+
+// Détermine la couleur d'alerte directement en PHP
+$alert_color = ($status === 'success') ? 'hsl(var(--primary))' : 'hsl(var(--destructive))';
+$sponsors_to_display = !empty($sponsors) ? $sponsors : $all_sponsors;
 ?>
 
 <!DOCTYPE html>
@@ -19,65 +23,63 @@ $BASE_URL_ROOT = $BASE_URL_ROOT ?? '/';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($title) ?> INNOVA_TECH</title>
-    <link rel="stylesheet" href="<?= $BASE_URL ?>assets/css/style.css"> 
+    <title><?= htmlspecialchars($title) ?> | INNOVA_TECH Admin</title>
+    <link rel="stylesheet" href="<?= $BASE_URL_ROOT ?>views/frontend/assets/css/style.css"> 
+    
     <style>
-        .active-admin {
-            background-color: #FF00FF !important;
-            color: black !important;
-            border-color: #FF00FF !important;
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
-        .sponsor-list {
-            max-height: 250px;
-            overflow-y: scroll;
-            padding: 10px;
-            border: 1px solid #00FFFF;
-            background-color: rgba(0, 255, 255, 0.05);
-            border-radius: 5px;
+        main.container {
+            flex-grow: 1; 
         }
-        .sponsor-list label {
-            display: block;
-            margin-bottom: 5px;
-            cursor: pointer;
-            color: #fff;
+        .text-muted-warning {
+             /* Ajout d'un style pour la clarté */
+            color: hsl(var(--foreground-muted)); 
         }
-        .text-info {
-            color: #00FFFF;
-        }
-        .text-warning {
-            color: #FFD700;
+        .data-table th, .data-table td {
+            text-align: left;
+            padding: 0.75rem 1rem;
         }
     </style>
 </head>
 <body>
 
-<nav class="navbar">
-    <a href="<?= $BASE_URL_ROOT ?>index.php?entity=event&action=dashboard" class="logo">INNOVA_TECH ADMIN</a>
-    <div>
-        <a href="<?= $BASE_URL_ROOT ?>index.php?entity=event&action=dashboard">Dashboard</a>
-        <a href="<?= $BASE_URL_ROOT ?>index.php?entity=event&action=index">Gérer les Événements</a>
-    </div>
-</nav>
+<header class="glass-card">
+    <nav class="container">
+        <a href="<?= $BASE_URL_ROOT ?>index.php?entity=event&action=dashboard" class="logo glow-text">INNOVA_TECH ADMIN</a>
+        <ul>
+            <li><a href="<?= $BASE_URL_ROOT ?>index.php?entity=event&action=dashboard" class="neon-line">Dashboard</a></li>
+            <li><a href="<?= $BASE_URL_ROOT ?>index.php?entity=event&action=index" class="neon-line">Gérer les Événements</a></li>
+            <li><a href="<?= $BASE_URL_ROOT ?>index.php?entity=sponsor&action=edit" class="cta-button">Ajouter Sponsor</a></li>
+        </ul>
+    </nav>
+</header>
 
-<div id="content-wrapper" class="container mt-4">
-    <h2 class="glow-text mb-4" style="text-align: center;"><?= htmlspecialchars($title) ?></h2>
+<main class="container">
+    <h2 class="glow-text" style="text-align: center; margin-bottom: 2rem;"><?= htmlspecialchars($title) ?></h2>
 
     <?php if ($status && $message): ?>
-        <div class="alert <?= $alert_class ?> glass-card mb-4" role="alert">
-            <?= ($status === 'success' ? '✅ ' : '❌ ') . htmlspecialchars(urldecode($message)) ?>
+        <div class="glass-card" style="margin-bottom: 2rem; padding: 1rem; border: 2px solid <?= $alert_color ?>;">
+            <?= ($status === 'success' ? '✅ Succès : ' : '❌ Erreur : ') . htmlspecialchars(urldecode($message)) ?>
         </div>
     <?php endif; ?>
 
-    <div style="text-align: center; margin-bottom: 30px;">
-        <a href="<?= $BASE_URL_ROOT ?>index.php?entity=sponsor&action=association" class="cta-button secondary-button <?= $action === 'association' ? 'active-admin' : '' ?>">Associer aux Événements</a>
+    <div style="text-align: center; margin-bottom: 3rem;">
+        <a href="<?= $BASE_URL_ROOT ?>index.php?entity=sponsor&action=index" class="cta-button hover-glow tab-button <?= $action === 'index' ? 'is-active' : '' ?>" style="padding: 0.75rem 1.5rem; margin-right: 1rem;">
+            Liste des Sponsors
+        </a>
+        <a href="<?= $BASE_URL_ROOT ?>index.php?entity=sponsor&action=association" class="cta-button hover-glow tab-button <?= $action === 'association' ? 'is-active' : '' ?>" style="padding: 0.75rem 1.5rem;">
+            Associer aux Événements
+        </a>
     </div>
     
-    <hr class="neon-divider">
-
     <?php if ($action === 'association'): ?>
         
         <div class="glass-card form-container">
-            <h3 class="neon-text mb-3">Associer des Sponsors à un Événement</h3>
+            <h3 class="text-neon mb-4">Associer des Sponsors à un Événement</h3>
             
             <form action="<?= $BASE_URL_ROOT ?>index.php" method="GET">
                 <input type="hidden" name="entity" value="sponsor">
@@ -88,12 +90,14 @@ $BASE_URL_ROOT = $BASE_URL_ROOT ?? '/';
                     <select class="form-control" id="event_id_select" name="id" required onchange="this.form.submit()">
                         <option value="">-- Choisir un événement --</option>
                         <?php foreach ($events as $event): ?>
-                            <?php $eventId = $event['id'] ?? $event['event_id']; ?>
-                            <option 
-                                value="<?= htmlspecialchars((string)$eventId) ?>" 
-                                <?= $eventId == $selected_event_id ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($event['nom_event']) ?>
-                            </option>
+                            <?php $eventId = $event['id'] ?? $event['event_id'] ?? null; ?>
+                            <?php if ($eventId !== null): ?>
+                                <option 
+                                    value="<?= htmlspecialchars((string)$eventId) ?>" 
+                                    <?= ((string)$eventId) === ((string)$selected_event_id) ? 'selected' : '' ?>>
+                                    <?= htmlspecialchars($event['nom_event']) ?>
+                                </option>
+                            <?php endif; ?>
                         <?php endforeach; ?>
                     </select>
                 </div>
@@ -107,11 +111,11 @@ $BASE_URL_ROOT = $BASE_URL_ROOT ?? '/';
                     <input type="hidden" name="event_id" value="<?= htmlspecialchars((string)$selected_event_id) ?>">
                     
                     <div class="form-group">
-                        <label>Sponsors disponibles à associer :</label>
+                        <label style="margin-top: 1.5rem;">Sponsors disponibles à associer :</label>
                         <?php if (empty($all_sponsors)): ?>
-                            <p class="text-warning">Veuillez d'abord <a href="<?= $BASE_URL_ROOT ?>index.php?entity=sponsor&action=edit">ajouter des sponsors</a>.</p>
+                            <p class="text-muted-warning">Veuillez d'abord <a href="<?= $BASE_URL_ROOT ?>index.php?entity=sponsor&action=edit" class="text-neon">ajouter des sponsors</a>.</p>
                         <?php else: ?>
-                            <div class="sponsor-list">
+                            <div class="sponsor-checkbox-list">
                                 <?php foreach ($all_sponsors as $sponsor): 
                                     $sponsor_id_str = (string)$sponsor['sponsor_id']; 
                                     $is_checked = in_array($sponsor_id_str, $associated_ids); 
@@ -125,68 +129,86 @@ $BASE_URL_ROOT = $BASE_URL_ROOT ?? '/';
                                             <?= $checked_attr ?> 
                                         >
                                         <?= htmlspecialchars($sponsor['nom_sponsor']) ?>
-                                    </label><br>
+                                    </label>
                                 <?php endforeach; ?>
                             </div>
-                            <small class="text-warning">Cocher/décocher les sponsors. Cliquer sur "Mettre à jour" pour enregistrer les modifications.</small>
+                            <small class="text-muted-warning" style="display: block; margin-top: 0.5rem;">Cocher/décocher les sponsors. Cliquer sur "Mettre à jour" pour enregistrer les modifications.</small>
                         <?php endif; ?>
                     </div>
                     
-                    <button type="submit" class="cta-button" style="margin-top: 20px;">
+                    <button type="submit" class="cta-button cta-button-large hover-glow" style="margin-top: 2rem;">
                         Mettre à jour les associations
                     </button>
                 </form>
             <?php else: ?>
-                <p class="text-info">Veuillez sélectionner un événement ci-dessus pour gérer ses sponsors associés.</p>
+                <p class="text-neon" style="text-align: center; margin-top: 2rem;">Veuillez sélectionner un événement ci-dessus pour gérer ses sponsors associés.</p>
             <?php endif; ?>
         </div>
 
-    <?php else:  ?>
-        
-        <p style="text-align: right;"><a href="<?= $BASE_URL_ROOT ?>index.php?entity=sponsor&action=edit" class="cta-button">Ajouter un nouveau Sponsor</a></p>
-        
-        <?php 
-        $sponsors_to_display = !empty($sponsors) ? $sponsors : $all_sponsors;
-        ?>
-
+    <?php else: /* LISTE DES SPONSORS (action=index) */ ?>
         <?php if (empty($sponsors_to_display)): ?>
-            <p class="alert alert-info glass-card">Aucun sponsor enregistré.</p>
+            <div class="glass-card" style="padding: 1.5rem; text-align: center; border: 1px solid hsl(var(--border));">
+                <p class="text-neon">Aucun sponsor enregistré.</p>
+            </div>
         <?php else: ?>
-            <table class="data-table glass-card">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Nom</th>
-                        <th>Montant (€)</th>
-                        <th>Site Web</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                <?php foreach ($sponsors_to_display as $sponsor): ?>
-                    <tr>
-                        <td><?= htmlspecialchars($sponsor['sponsor_id']) ?></td>
-                        <td><?= htmlspecialchars($sponsor['nom_sponsor']) ?></td>
-                        <td><?= htmlspecialchars(number_format($sponsor['montant_sponsor'] ?? 0, 2, ',', ' ')) ?></td>
-                        <td><a href="<?= htmlspecialchars($sponsor['site_web']) ?>" target="_blank"><?= htmlspecialchars($sponsor['site_web']) ?></a></td>
-                        <td>
-                            <a href="<?= $BASE_URL_ROOT ?>index.php?entity=sponsor&action=edit&id=<?= $sponsor['sponsor_id'] ?>" class="action-button edit-button">Éditer</a>
-                            <a href="<?= $BASE_URL_ROOT ?>index.php?entity=sponsor&action=delete&id=<?= $sponsor['sponsor_id'] ?>" 
-                               class="action-button delete-button" 
-                               onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce sponsor ? Cette action est irréversible.')">Supprimer</a>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-                </tbody>
-            </table>
+            <div style="overflow-x: auto;">
+                <table class="data-table glass-card" style="width: 100%; border-collapse: separate; border-spacing: 0;">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nom</th>
+                            <th>Montant (€)</th>
+                            <th>Site Web</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($sponsors_to_display as $sponsor): ?>
+                        <tr>
+                            <td><?= htmlspecialchars($sponsor['sponsor_id']) ?></td>
+                            <td><?= htmlspecialchars($sponsor['nom_sponsor']) ?></td>
+                            <td><?= htmlspecialchars(number_format($sponsor['montant_sponsor'] ?? 0, 2, ',', ' ')) ?></td>
+                            
+                            <?php 
+                                $site_web_url = htmlspecialchars($sponsor['site_web'] ?? '#'); 
+                                // Enlever http(s):// pour un affichage plus propre dans le tableau
+                                $display_url = str_replace(['http://', 'https://'], '', $site_web_url);
+                                $display_url = rtrim($display_url, '/');
+                            ?>
+                            <td>
+                                <a href="<?= $site_web_url ?>" target="_blank" class="neon-line">
+                                    <?= htmlspecialchars($display_url) ?>
+                                </a>
+                            </td>
+                            
+                            <td class="action-cell">
+                                <a href="<?= $BASE_URL_ROOT ?>index.php?entity=sponsor&action=edit&id=<?= $sponsor['sponsor_id'] ?>" class="cta-button-outline btn-sm">Éditer</a>
+                                <a href="<?= $BASE_URL_ROOT ?>index.php?entity=sponsor&action=delete&id=<?= $sponsor['sponsor_id'] ?>" 
+                                    class="cta-button-outline btn-sm" 
+                                    style="color: hsl(var(--destructive)); border-color: hsl(var(--destructive));"
+                                    onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce sponsor ? Cette action est irréversible.')">Supprimer</a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
         <?php endif ?>
 
     <?php endif ?>
 
-</div>
+</main>
 
-<footer class="footer">
-    <p>&copy; <?= date('Y') ?> INNOVA_TECH Admin</p>
+<footer class="glass-card">
+    <div class="container">
+        <p>&copy; <?= date('Y') ?> INNOVA_TECH Admin</p>
+        <div class="social-links">
+            <a href="#">X</a>
+            <a href="#">LinkedIn</a>
+        </div>
+    </div>
 </footer>
+
+<script src="<?= $BASE_URL_ROOT ?>views/frontend/assets/js/script.js" defer></script>
 </body>
 </html>

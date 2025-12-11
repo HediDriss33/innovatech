@@ -44,16 +44,6 @@ if (empty($events) && (!isset($_GET['entity']) || strtolower($_GET['entity']) !=
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container-fluid">
         <a href="<?= $BASE_URL_ROOT ?>index.php?entity=dashboard" class="navbar-brand">INNOVA_TECH ADMIN</a>
-        <div class="collapse navbar-collapse">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                <li class="nav-item">
-                    <a class="nav-link" href="<?= $BASE_URL_ROOT ?>index.php?entity=dashboard">Dashboard</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="<?= $BASE_URL_ROOT ?>index.php?entity=event&action=index">Tous les Événements</a>
-                </li>
-            </ul>
-        </div>
     </div>
 </nav>
 
