@@ -65,6 +65,30 @@ switch($action) {
         if(isset($_GET['id'])) (new ForumController())->report($_GET['id']);
         break;
 
+    // --- NOUVELLES ACTIONS D'ÉDITION DE POST ---
+
+    case 'editPost': // Affiche le formulaire d'édition
+        if(isset($_GET['id']) && $_GET['id'] > 0) {
+            (new ForumController())->editPost($_GET['id']);
+        }
+        break;
+
+    case 'updatePost': // Traite la soumission du formulaire d'édition de post
+        if(isset($_GET['id']) && $_GET['id'] > 0) {
+            (new ForumController())->updatePost($_GET['id']);
+        }
+        break;
+        
+    // --- NOUVELLE ACTION D'ÉDITION DE COMMENTAIRE (via AJAX) ---
+    
+    case 'updateComment': // Traite la soumission de l'édition de commentaire
+        if(isset($_GET['id'])) {
+            (new ForumController())->updateComment($_GET['id']);
+        }
+        break;
+
+    // --- ACTIONS ADMIN ---
+        
     case 'admin':
         (new AdminController())->dashboard();
         break;

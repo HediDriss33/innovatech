@@ -1,0 +1,4 @@
+- [ ] Corriger le chevauchement des boutons d'action.
+- [x] Ajouter la possibilité de modifier les commentaires.
+- [x] Implémenter le système de likes.
+- [x] Mettre à jour la censure pour les nouveaux mots.

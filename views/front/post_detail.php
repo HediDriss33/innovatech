@@ -10,6 +10,7 @@
 
     <?php 
     if (!$post) {
+        // Rediriger si le post n'existe pas (protection contre l'accès par ID invalide)
         header('Location: index.php?action=forum');
         exit;
     }
@@ -31,27 +32,39 @@
             $is_admin = (isset($_SESSION['role']) && $_SESSION['role'] === 'admin');
             $is_author = (isset($_SESSION['user_id']) && $_SESSION['user_id'] == ($post['user_id'] ?? null));
             
+            // Logique de suppression
             $delete_url = '';
             $confirmation = '';
             $btn_style = '';
+            $delete_right_position = '20px'; // Position par défaut (pour le bouton Signaler si aucun bouton Admin/Auteur)
             
             if ($is_admin) {
                 $delete_url = "index.php?action=adminDeletePost&id={$post['id']}";
                 $confirmation = 'Êtes-vous sûr de vouloir SUPPRIMER ce post et tous ses commentaires ? (ACTION ADMIN)';
                 $btn_style = 'background-color: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; color: #ef4444;';
+                $delete_right_position = '150px'; // Décalé pour laisser la place au Signaler
             } elseif ($is_author) {
                 $delete_url = "index.php?action=deleteMyPost&id={$post['id']}";
                 $confirmation = 'Êtes-vous sûr de vouloir SUPPRIMER VOTRE post et tous ses commentaires ?';
                 $btn_style = 'background-color: rgba(0, 150, 255, 0.1); border: 1px solid #0096ff; color: #0096ff;';
+                $delete_right_position = '150px'; // Décalé pour laisser la place au Signaler
             }
             ?>
+
+            <?php if ($is_author): ?>
+                 <a href="index.php?action=editPost&id=<?php echo $post['id']; ?>"
+                    class="btn-edit" 
+                    style="position: absolute; top: 20px; right: 280px; z-index: 10; padding: 8px 15px; border-radius: 8px; font-weight: 700; font-size: 0.9rem; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; background-color: rgba(0, 150, 255, 0.1); border: 1px solid #0096ff; color: #0096ff;">
+                    <i class="fas fa-edit"></i> Modifier le Post
+                </a>
+            <?php endif; ?>
 
             <?php if ($is_admin || $is_author): ?>
                 <a href="<?php echo $delete_url; ?>"
                    class="btn-delete" 
                    onclick="return confirm('<?php echo $confirmation; ?>')"
-                   style="position: absolute; top: 20px; right: 150px; z-index: 10; padding: 8px 15px; border-radius: 8px; font-weight: 700; font-size: 0.9rem; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; <?php echo $btn_style; ?>">
-                     <i class="fas fa-trash"></i> Supprimer le Post
+                   style="position: absolute; top: 20px; right: <?php echo $is_author ? '150px' : $delete_right_position; ?>; z-index: 10; padding: 8px 15px; border-radius: 8px; font-weight: 700; font-size: 0.9rem; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; <?php echo $btn_style; ?>">
+                    <i class="fas fa-trash"></i> Supprimer le Post
                 </a>
             <?php endif; ?>
             
@@ -80,7 +93,11 @@
             </div>
 
             <div class="post-content" style="font-size: 1.1rem; line-height: 1.6;">
-                <?php echo nl2br(htmlspecialchars($post['content'] ?? 'Contenu non disponible.')); ?>
+                <?php 
+                // Application de la censure sur le contenu du post avant affichage
+                $content_html = nl2br(htmlspecialchars($post['content'] ?? 'Contenu non disponible.'));
+                echo Utility::censurerMots($content_html); 
+                ?>
             </div>
         </article>
 
@@ -96,17 +113,25 @@
             <h3><?php echo count($comments); ?> Commentaire(s)</h3>
 
             <?php foreach ($comments as $comment): ?>
-                <div class="glass-card" style="padding: 15px; margin-bottom: 15px; border-left: 3px solid hsl(var(--primary)); position: relative;">
+                <div class="glass-card comment-wrapper" data-comment-id="<?php echo $comment['id']; ?>" style="padding: 15px; margin-bottom: 15px; border-left: 3px solid hsl(var(--primary)); position: relative;">
                     
                     <?php 
                     $is_author_comment = (isset($_SESSION['user_id']) && $_SESSION['user_id'] == $comment['user_id']);
                     ?>
                     
-                    <?php if ($is_author_comment || $is_admin): ?>
-                        <a href="index.php?action=deleteComment&id=<?php echo $comment['id']; ?>&post_id=<?php echo $post['id']; ?>" 
-                           style="position: absolute; top: 10px; right: 10px; color: #ef4444; text-decoration: none; font-weight: bold; font-size: 0.8rem;"
-                           onclick="return confirm('Supprimer ce commentaire ?');">Supprimer</a>
-                    <?php endif; ?>
+                    <div style="position: absolute; top: 10px; right: 10px; display: flex; gap: 10px;">
+                        
+                        <?php if ($is_author_comment): ?>
+                            <button class="edit-comment-btn" data-id="<?php echo $comment['id']; ?>" 
+                                style="color: #0096ff; background: none; border: none; cursor: pointer; font-weight: bold; font-size: 0.8rem; padding: 0;">Modifier</button>
+                        <?php endif; ?>
+
+                        <?php if ($is_author_comment || $is_admin): ?>
+                            <a href="index.php?action=deleteComment&id=<?php echo $comment['id']; ?>&post_id=<?php echo $post['id']; ?>" 
+                                style="color: #ef4444; text-decoration: none; font-weight: bold; font-size: 0.8rem;"
+                                onclick="return confirm('Supprimer ce commentaire ?');">Supprimer</a>
+                        <?php endif; ?>
+                    </div>
 
                     <div style="font-size: 0.85rem; color: #888; margin-bottom: 8px;">
                         <strong>
@@ -117,12 +142,20 @@
                         </strong> 
                         • <span style="color: #999;"><?php echo date('d/m H:i', strtotime($comment['created_at'])); ?></span>
                     </div>
-                    <div>
+                    
+                    <div class="comment-content-display">
                         <?php 
                         $content_html = nl2br(htmlspecialchars($comment['content']));
                         echo Utility::censurerMots($content_html); 
                         ?>
                     </div>
+                    
+                    <div class="comment-edit-form" style="display: none; margin-top: 10px;">
+                        <textarea class="edit-textarea" rows="3"><?php echo htmlspecialchars($comment['content']); ?></textarea>
+                        <button class="save-comment-btn cta-button" style="margin-top: 5px; font-size: 0.8rem; padding: 5px 10px;">Enregistrer</button>
+                        <button class="cancel-edit-btn cta-button-secondary" style="margin-top: 5px; font-size: 0.8rem; padding: 5px 10px;">Annuler</button>
+                    </div>
+
                 </div>
             <?php endforeach; ?>
         </div>

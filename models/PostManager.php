@@ -26,12 +26,28 @@ class PostManager {
     }
 
     public function deletePost($id) {
+        // Pour garantir l'intégrité (si des contraintes ON DELETE CASCADE ne sont pas définies):
+        // 1. Supprimer les likes associés
+        $this->pdo->prepare("DELETE FROM likes WHERE post_id = ?")->execute([$id]);
+        // 2. Supprimer les commentaires associés
+        $this->pdo->prepare("DELETE FROM comments WHERE post_id = ?")->execute([$id]);
+        // 3. Supprimer les signalements associés
+        $this->pdo->prepare("DELETE FROM reports WHERE post_id = ?")->execute([$id]);
+        // 4. Supprimer le post lui-même
         $stmt = $this->pdo->prepare("DELETE FROM posts WHERE id = ?");
         $stmt->execute([$id]);
     }
 
+    // --- NOUVELLE MÉTHODE : Mettre à jour un post (sujet) ---
+    public function updatePost($id, $title, $content) {
+        $stmt = $this->pdo->prepare("UPDATE posts SET title = ?, content = ? WHERE id = ?");
+        return $stmt->execute([$title, $content, $id]);
+    }
+    
+    // --- MÉTHODES COMMENTAIRES ---
+    
     public function getComments($postId) {
-        $stmt = $this->pdo->prepare("SELECT comments.*, users.pseudo FROM comments JOIN users ON comments.user_id = users.id WHERE post_id = ? ORDER BY created_at DESC");
+        $stmt = $this->pdo->prepare("SELECT comments.*, users.pseudo FROM comments JOIN users ON comments.user_id = users.id WHERE post_id = ? ORDER BY created_at ASC");
         $stmt->execute([$postId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -45,6 +61,22 @@ class PostManager {
         $stmt = $this->pdo->prepare("DELETE FROM comments WHERE id = ?");
         $stmt->execute([$id]);
     }
+    
+    // --- NOUVELLE MÉTHODE : Récupérer un commentaire par son ID ---
+    public function getCommentById($id) {
+        $stmt = $this->pdo->prepare("SELECT * FROM comments WHERE id = ?");
+        $stmt->execute([$id]);
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+    
+    // --- NOUVELLE MÉTHODE : Mettre à jour un commentaire ---
+    public function updateComment($id, $content) {
+        // Ajouter un champ 'updated_at' dans la table comments serait idéal ici
+        $stmt = $this->pdo->prepare("UPDATE comments SET content = ? WHERE id = ?"); 
+        return $stmt->execute([$content, $id]);
+    }
+
+    // --- MÉTHODES SIGNALEMENT ---
 
     public function addReport($postId, $userId, $reason) {
         $stmt = $this->pdo->prepare("INSERT INTO reports (post_id, user_id, reason) VALUES (?, ?, ?)");
@@ -64,6 +96,8 @@ class PostManager {
         $stmt = $this->pdo->prepare("DELETE FROM reports WHERE id = ?");
         $stmt->execute([$id]);
     }
+    
+    // --- MÉTHODES LIKES ---
     
     public function hasUserLiked($postId, $userId) {
         $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM likes WHERE post_id = ? AND user_id = ?");
