@@ -1,8 +1,4 @@
-/* ==========================================================================
-   Styles Spécifiques au Back-Office d'InnovaTech
-   ========================================================================== */
 
-/* Mise en page générale avec la sidebar */
 .admin-body {
     display: flex;
     background: hsl(var(--background));
@@ -14,7 +10,7 @@
     margin-left: 280px; /* Laisser de la place pour la sidebar */
 }
 
-/* 1. Barre Latérale (Sidebar) */
+
 .sidebar {
     position: fixed;
     left: 0;

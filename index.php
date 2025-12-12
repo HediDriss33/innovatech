@@ -3,9 +3,9 @@ session_start();
 
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
-    $_SESSION['user_id'] = 3; 
-    $_SESSION['pseudo'] = 'SuperAdmin';
-    $_SESSION['role'] = 'admin'; 
+    $_SESSION['user_id'] = 1; 
+    $_SESSION['pseudo'] = 'karim';
+    $_SESSION['role'] = 'user'; 
 }
 
 require_once 'controllers/ForumController.php';
@@ -65,29 +65,28 @@ switch($action) {
         if(isset($_GET['id'])) (new ForumController())->report($_GET['id']);
         break;
 
-    // --- NOUVELLES ACTIONS D'ÉDITION DE POST ---
-
-    case 'editPost': // Affiche le formulaire d'édition
+    
+    case 'editPost':
         if(isset($_GET['id']) && $_GET['id'] > 0) {
             (new ForumController())->editPost($_GET['id']);
         }
         break;
 
-    case 'updatePost': // Traite la soumission du formulaire d'édition de post
+    case 'updatePost': 
         if(isset($_GET['id']) && $_GET['id'] > 0) {
             (new ForumController())->updatePost($_GET['id']);
         }
         break;
         
-    // --- NOUVELLE ACTION D'ÉDITION DE COMMENTAIRE (via AJAX) ---
     
-    case 'updateComment': // Traite la soumission de l'édition de commentaire
+    
+    case 'updateComment': 
         if(isset($_GET['id'])) {
             (new ForumController())->updateComment($_GET['id']);
         }
         break;
 
-    // --- ACTIONS ADMIN ---
+    
         
     case 'admin':
         (new AdminController())->dashboard();

@@ -10,7 +10,7 @@
 
     <?php 
     if (!$post) {
-        // Rediriger si le post n'existe pas (protection contre l'accès par ID invalide)
+        
         header('Location: index.php?action=forum');
         exit;
     }
@@ -32,29 +32,29 @@
             $is_admin = (isset($_SESSION['role']) && $_SESSION['role'] === 'admin');
             $is_author = (isset($_SESSION['user_id']) && $_SESSION['user_id'] == ($post['user_id'] ?? null));
             
-            // Logique de suppression
+            
             $delete_url = '';
             $confirmation = '';
             $btn_style = '';
-            $delete_right_position = '20px'; // Position par défaut (pour le bouton Signaler si aucun bouton Admin/Auteur)
+            $delete_right_position = '20px'; 
             
             if ($is_admin) {
                 $delete_url = "index.php?action=adminDeletePost&id={$post['id']}";
                 $confirmation = 'Êtes-vous sûr de vouloir SUPPRIMER ce post et tous ses commentaires ? (ACTION ADMIN)';
                 $btn_style = 'background-color: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; color: #ef4444;';
-                $delete_right_position = '150px'; // Décalé pour laisser la place au Signaler
+                $delete_right_position = '150px'; 
             } elseif ($is_author) {
                 $delete_url = "index.php?action=deleteMyPost&id={$post['id']}";
                 $confirmation = 'Êtes-vous sûr de vouloir SUPPRIMER VOTRE post et tous ses commentaires ?';
                 $btn_style = 'background-color: rgba(0, 150, 255, 0.1); border: 1px solid #0096ff; color: #0096ff;';
-                $delete_right_position = '150px'; // Décalé pour laisser la place au Signaler
+                $delete_right_position = '150px'; 
             }
             ?>
 
             <?php if ($is_author): ?>
                  <a href="index.php?action=editPost&id=<?php echo $post['id']; ?>"
                     class="btn-edit" 
-                    style="position: absolute; top: 20px; right: 280px; z-index: 10; padding: 8px 15px; border-radius: 8px; font-weight: 700; font-size: 0.9rem; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; background-color: rgba(0, 150, 255, 0.1); border: 1px solid #0096ff; color: #0096ff;">
+                    style="position: absolute; top: 20px; right: 350px; z-index: 10; padding: 8px 15px; border-radius: 8px; font-weight: 700; font-size: 0.9rem; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; background-color: rgba(0, 150, 255, 0.1); border: 1px solid #0096ff; color: #0096ff;">
                     <i class="fas fa-edit"></i> Modifier le Post
                 </a>
             <?php endif; ?>
@@ -63,14 +63,14 @@
                 <a href="<?php echo $delete_url; ?>"
                    class="btn-delete" 
                    onclick="return confirm('<?php echo $confirmation; ?>')"
-                   style="position: absolute; top: 20px; right: <?php echo $is_author ? '150px' : $delete_right_position; ?>; z-index: 10; padding: 8px 15px; border-radius: 8px; font-weight: 700; font-size: 0.9rem; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; <?php echo $btn_style; ?>">
+                   style="position: absolute; top: 20px; right: 200px<?php echo $is_author ? '150px' : $delete_right_position; ?>; z-index: 10; padding: 8px 15px; border-radius: 8px; font-weight: 700; font-size: 0.9rem; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; <?php echo $btn_style; ?>">
                     <i class="fas fa-trash"></i> Supprimer le Post
                 </a>
             <?php endif; ?>
             
-            <form action="index.php?action=reportPost&id=<?php echo $post['id']; ?>" method="POST" style="position: absolute; top: 20px; right: 20px; display:inline-block;">
+            <form action="index.php?action=reportPost&id=<?php echo $post['id']; ?>" method="POST" style="position: absolute; top: 130px; right: 100px; display:inline-block;">
                 <input type="hidden" name="reason" value="Contenu inapproprié">
-                <button type="submit" class="btn-report" style="padding: 8px 15px; border-radius: 8px; font-weight: 700; font-size: 0.9rem; background:transparent; border:1px solid orange; color:orange; cursor:pointer;">🚩 Signaler</button>
+                <button type="submit" class="btn-report" style="padding: 8px 20px; border-radius: 8px; font-weight: 700; font-size: 0.9rem; background:transparent; border:1px solid orange; color:orange; cursor:pointer;">🚩 Signaler</button>
             </form>
 
             <h1 style="color: hsl(var(--primary)); margin-top: 0; margin-right: 250px;">
@@ -94,7 +94,7 @@
 
             <div class="post-content" style="font-size: 1.1rem; line-height: 1.6;">
                 <?php 
-                // Application de la censure sur le contenu du post avant affichage
+                
                 $content_html = nl2br(htmlspecialchars($post['content'] ?? 'Contenu non disponible.'));
                 echo Utility::censurerMots($content_html); 
                 ?>

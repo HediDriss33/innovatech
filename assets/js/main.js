@@ -1,8 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
 
-    // ------------------------------------------------------------------
-    // 1. GESTION DES LIKES (Requête AJAX)
-    // ------------------------------------------------------------------
+
     document.querySelectorAll('.like-button').forEach(button => {
         button.addEventListener('click', function() {
             const postId = this.dataset.postId;
@@ -11,7 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const icon = this.querySelector('i');
             const countSpan = this.querySelector('.like-count');
             
-            // Requete AJAX pour mettre à jour le statut du like
+            
             fetch(`index.php?action=likePost&id=${postId}&status=${action}`)
                 .then(response => response.json())
                 .then(data => {
@@ -35,15 +33,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
 
-    // ------------------------------------------------------------------
-    // 2. GESTION DE LA MODIFICATION DES COMMENTAIRES (Délégation d'événements)
-    //    Ceci gère les clics de manière plus fiable pour les éléments dynamiques.
-    // ------------------------------------------------------------------
-
+    
     document.addEventListener('click', function(event) {
         const target = event.target;
         
-        // --- A) GESTION DU BOUTON MODIFIER ---
+        
         if (target.classList.contains('edit-comment-btn')) {
             event.preventDefault(); 
             
@@ -65,7 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
         
-        // --- B) GESTION DU BOUTON ANNULER ---
+        
         if (target.classList.contains('cancel-edit-btn')) {
             const commentWrapper = target.closest('.comment-wrapper');
             if (!commentWrapper) return;
@@ -79,7 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // --- C) GESTION DU BOUTON ENREGISTRER (Requête AJAX) ---
+        
         if (target.classList.contains('save-comment-btn')) {
             
             const commentWrapper = target.closest('.comment-wrapper');
@@ -92,7 +86,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const formData = new FormData();
             formData.append('content', newContent);
             
-            // Désactive le bouton pour éviter les doubles clics
+            
             target.disabled = true;
 
             fetch(`index.php?action=updateComment&id=${commentId}`, {
@@ -103,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
             .then(data => {
                 target.disabled = false; // Réactive le bouton
                 if (data.status === 'success') {
-                    // Met à jour l'affichage avec le contenu renvoyé (censuré par le serveur)
+                    
                     if (displayDiv) {
                         displayDiv.innerHTML = data.newContent; 
                         commentWrapper.querySelector('.comment-edit-form').style.display = 'none';
@@ -115,12 +109,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             })
             .catch(error => {
-                target.disabled = false; // Réactive le bouton en cas d'échec
+                target.disabled = false; 
                 console.error('Erreur AJAX Update Comment:', error);
                 alert("Erreur de connexion ou serveur lors de la mise à jour.");
             });
         }
 
-    }); // Fin document.addEventListener('click')
+    }); 
     
 });

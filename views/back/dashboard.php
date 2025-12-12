@@ -79,7 +79,7 @@
                         <?php foreach($reports as $report): ?>
                         <tr>
                             <td style="color: #ef4444; font-weight: bold;"><?= htmlspecialchars($report['reason']); ?></td>
-                            <td><?= htmlspecialchars($report['reporter']); ?></td>
+                            <td><?php echo htmlspecialchars($report['reporter_pseudo']); ?></td>
                             <td><?= htmlspecialchars($report['post_title']); ?></td>
                             <td>
                                 <a href="index.php?action=detail&id=<?= $report['post_id']; ?>" target="_blank" class="action-btn view">

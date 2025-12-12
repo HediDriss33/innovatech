@@ -7,18 +7,18 @@ class ForumController {
     private $manager;
 
     public function __construct() {
-        // Initialisation du manager pour l'accès à la base de données
+        
         $this->manager = new PostManager();
     }
     
     public function index() {
-        // Affiche la liste des posts
+       
         $posts = $this->manager->getAllPosts();
         require 'views/front/forum.php';
     }
 
     public function show($id) {
-        // Affiche le détail d'un post avec ses commentaires
+        
         $post = $this->manager->getPost($id);
         $comments = $this->manager->getComments($id);
         
@@ -41,7 +41,7 @@ class ForumController {
         
         $success = $this->manager->updateLike($postId, $userId, $status);
         
-        // On renvoie le nouveau compteur de likes pour mise à jour AJAX
+        
         $newCount = $this->manager->getPost($postId)['likes_count'];
         
         header('Content-Type: application/json');
@@ -55,7 +55,7 @@ class ForumController {
 
     public function store() {
         if (!empty($_POST['title']) && !empty($_POST['content'])) {
-            // Sécurité et censure
+            
             $title = htmlspecialchars($_POST['title']);
             $content = Utility::censurerMots(htmlspecialchars($_POST['content']));
             
@@ -67,7 +67,7 @@ class ForumController {
 
     public function addComment($postId) {
         if (!empty($_POST['content'])) {
-            // Sécurité et censure
+           
             $content = Utility::censurerMots(htmlspecialchars($_POST['content']));
             
             $this->manager->addComment($postId, $_SESSION['user_id'], $content);
@@ -77,7 +77,7 @@ class ForumController {
     }
     
     public function deleteComment($commentId, $postId) {
-        // NOTE: Une vérification des droits (Auteur ou Admin) devrait être ajoutée ici pour la sécurité!
+        
         $this->manager->deleteComment($commentId);
         header('Location: index.php?action=detail&id=' . $postId);
         exit;
@@ -91,7 +91,7 @@ class ForumController {
 
         $post = $this->manager->getPost($postId);
 
-        // Seul l'auteur peut supprimer son post
+        
         if ($post && $post['user_id'] == $_SESSION['user_id']) {
             $this->manager->deletePost($postId);
             header('Location: index.php?action=forum'); 
@@ -111,12 +111,12 @@ class ForumController {
         }
     }
     
-    // --- MÉTHODES D'ÉDITION DE POST ---
+    
     
     public function editPost($postId) {
         $post = $this->manager->getPost($postId);
 
-        // Vérification des droits (Seul l'auteur du post peut éditer)
+        
         if (!$post || $post['user_id'] != ($_SESSION['user_id'] ?? null)) {
             header('Location: index.php?action=forum&error=unauthorized_post_edit');
             exit;
@@ -129,7 +129,7 @@ class ForumController {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $post = $this->manager->getPost($postId);
 
-            // Double vérification des droits
+            
             if (!$post || $post['user_id'] != ($_SESSION['user_id'] ?? null)) {
                 header('Location: index.php?action=forum&error=unauthorized_post_update');
                 exit;
@@ -148,13 +148,13 @@ class ForumController {
         }
     }
 
-    // --- MÉTHODE D'ÉDITION DE COMMENTAIRE (via AJAX) ---
+    
     
     public function updateComment($commentId) {
         
         $comment = $this->manager->getCommentById($commentId);
 
-        // VÉRIFICATION CRUCIALE : Seul l'auteur peut éditer ce commentaire (on ignore l'Admin)
+        
         if (!isset($_SESSION['user_id']) || !$comment || $comment['user_id'] != $_SESSION['user_id']) {
              header('Content-Type: application/json');
              echo json_encode(['status' => 'error', 'message' => 'Non autorisé : Seul l\'auteur peut éditer ce commentaire.']);
@@ -174,7 +174,7 @@ class ForumController {
 
         if ($this->manager->updateComment($commentId, $censoredContent)) {
              header('Content-Type: application/json');
-             // On renvoie le contenu original (non censuré) pour l'affichage, il sera géré par JS
+             
              echo json_encode(['status' => 'success', 'newContent' => nl2br($content)]);
              exit;
         }
