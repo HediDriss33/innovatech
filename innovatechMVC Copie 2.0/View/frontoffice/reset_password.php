@@ -31,7 +31,6 @@ if (isset($_POST['password'])) {
     }
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -78,7 +77,7 @@ if (isset($_POST['password'])) {
         </div>
     </div>
 
-    <!-- SCRIPT JAVASCRIPT DIRECTEMENT DANS LE FICHIER -->
+    <!-- controle de saisie jSCRIPT -->
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             const form = document.getElementById("resetForm");
