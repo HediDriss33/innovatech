@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . "/view/config.php";
-require_once __DIR__ . "/model/reponse.php";
+require_once __DIR__ . "../../view/config.php";
+require_once __DIR__ . "../../model/reponse.php";
 
 $pdo = config::getConnexion();
 
@@ -36,7 +36,7 @@ $all = ReponseModel::getAll();
 <head>
     <meta charset="UTF-8">
     <title>Admin – Réponses ODD</title>
-    <link rel="stylesheet" href="style/style_dark.css">
+    <link rel="stylesheet" href="../view/style/style_dark.css">
 
     <style>
         .container {

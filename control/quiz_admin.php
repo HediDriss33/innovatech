@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <title>INNOVATECH – Admin Quiz</title>
 
-    <link rel="stylesheet" href="/quiz_web/style/style_dark.css">
+    <link rel="stylesheet" href="/quiz_web/view/style/style_dark.css">
 
     <style>
+        /* ===== GLOBAL ===== */
         body {
             margin: 0;
             display: flex;
@@ -16,6 +17,7 @@
             height: 100vh;
         }
 
+        /* ===== SIDEBAR ===== */
         .sidebar {
             width: 260px;
             height: 100vh;
@@ -24,60 +26,71 @@
             border-right: 1px solid hsl(220 40% 20%);
             padding: 2rem 1rem;
             position: fixed;
+            box-shadow: 5px 0 30px rgba(0,0,0,.4);
         }
 
         .sidebar h2 {
             font-size: 1.4rem;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.8rem;
             color: hsl(157, 100%, 50%);
             text-align: center;
+            letter-spacing: .5px;
         }
 
         .sidebar a {
             display: block;
-            padding: 12px;
-            border-radius: 10px;
+            padding: 13px 14px;
+            border-radius: 12px;
             text-decoration: none;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
             font-weight: bold;
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid rgba(255, 255, 255, 0.1);
             color: white;
-            transition: 0.3s;
+            transition: 0.25s ease;
         }
 
         .sidebar a:hover {
             background: hsl(157, 100%, 50%);
             color: black;
-            transform: translateX(5px);
+            transform: translateX(6px);
+            box-shadow: 0 0 15px hsl(157 100% 50% / 0.6);
         }
 
+        /* ===== CONTENT ===== */
         .content {
             margin-left: 260px;
             padding: 0;
             width: calc(100% - 260px);
             height: 100vh;
+            background: radial-gradient(
+                circle at top,
+                hsl(218 48% 10%),
+                hsl(218 48% 6%)
+            );
         }
 
         iframe {
             width: 100%;
             height: 100%;
             border: none;
+            background: transparent;
         }
 
+        /* ===== ERROR BOX ===== */
         #errorGlobal {
-            background: rgba(255, 0, 0, 0.20);
-            padding: 14px;
+            background: rgba(255, 0, 0, 0.18);
+            padding: 14px 16px;
             color: #ff4f60;
             font-weight: bold;
             border-left: 4px solid #ff4f60;
             display: none;
-            margin: 10px;
-            border-radius: 6px;
+            margin: 12px;
+            border-radius: 8px;
             font-size: 14px;
+            box-shadow: 0 0 12px rgba(255,79,96,.35);
         }
     </style>
-
 </head>
 
 <body>
@@ -86,26 +99,19 @@
     <h2>⚙️ Admin Quiz</h2>
 
     <a href="/quiz_web/view/admin_odd.php" target="frame">⚡ Gérer les ODD</a>
-    <a href="/quiz_web/admin_questions.php" target="frame">❓ Gérer les Questions</a>
-    <a href="/quiz_web/admin_reponse.php" target="frame">📝 Gérer les Réponses</a>
-
-    <!-- ⭐ AJOUT DU DATA ANALYST 🔥 -->
+    <a href="/quiz_web/control/admin_questions.php" target="frame">❓ Gérer les Questions</a>
+    <a href="/quiz_web/control/admin_reponse.php" target="frame">📝 Gérer les Réponses</a>
     <a href="/quiz_web/view/data_dashboard.php" target="frame">📊 Data Analyst Dashboard</a>
 
-    <hr style="opacity: .3; margin:20px 0;">
+    <hr style="opacity:.3;margin:22px 0;">
 
-    <a href="/quiz_web/index.html">🏠 Retour au site</a>
+    <a href="/quiz_web/control/index.html">🏠 Retour au site</a>
 </div>
 
 <div class="content">
     <iframe name="frame" src="/quiz_web/view/admin_odd.php"></iframe>
     <div id="errorGlobal"></div>
 </div>
-
-
-<!-- =============================================== -->
-<!-- 🚀 VALIDATION JS — VERSION FINALE 100% CORRECTE -->
-<!-- =============================================== -->
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
@@ -114,7 +120,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const errorBox = document.getElementById("errorGlobal");
 
     iframe.addEventListener("load", function () {
-        
+
         let doc = iframe.contentDocument || iframe.contentWindow.document;
         let form = doc.querySelector("form");
 
@@ -152,8 +158,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 if (field.value.trim() === "") {
                     errors.push(`❌ Le champ "${name}" est obligatoire.`);
-                } 
-                else if (field.value.trim().length < 3) {
+                } else if (field.value.trim().length < 3) {
                     errors.push(`⚠️ Le champ "${name}" doit contenir au moins 3 caractères.`);
                 }
             });
@@ -167,9 +172,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             errorBox.style.display = "none";
         });
-
     });
-
 });
 </script>
 

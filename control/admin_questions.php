@@ -1,6 +1,6 @@
 <?php
-require_once __DIR__ . "/view/config.php";
-require_once __DIR__ . "/control/QuestionModel.php";
+require_once __DIR__ . "../../view/config.php";
+require_once __DIR__ . "../../control/QuestionModel.php";
 
 
 if (isset($_POST['add'])) {
@@ -25,7 +25,7 @@ $all = QuestionModel::getAll();
     <title>Admin – Questions ODD</title>
 
    
-    <link rel="stylesheet" href="style/style_dark.css">
+    <link rel="stylesheet" href="../view/style/style_dark.css">
 
     <style>
         .container {

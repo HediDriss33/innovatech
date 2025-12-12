@@ -2,10 +2,10 @@
 require_once __DIR__ . "/config.php";
 $pdo = config::getConnexion();
 
-/* 1. Nombre total de questions */
+
 $total_questions = $pdo->query("SELECT COUNT(*) AS total FROM question")->fetch()['total'];
 
-/* 2. Répartition questions par ODD */
+
 $odd_stats = $pdo->query("
     SELECT odd, COUNT(*) AS total
     FROM question
@@ -13,7 +13,7 @@ $odd_stats = $pdo->query("
     ORDER BY odd ASC
 ")->fetchAll();
 
-/* 3. Nombre de réponses par question */
+
 $answer_stats = $pdo->query("
     SELECT q.id_question, q.question, COUNT(r.id_reponse) AS total_reponses
     FROM question q
@@ -21,7 +21,7 @@ $answer_stats = $pdo->query("
     GROUP BY q.id_question
 ")->fetchAll();
 
-/* 4. Audit Qualité */
+
 $quality_check = $pdo->query("
     SELECT q.id_question, q.question,
            SUM(r.vraie) AS total_correctes
@@ -156,7 +156,7 @@ $quality_check = $pdo->query("
 </head>
 <body>
 
-<!-- ⭐ ONLY THE DASHBOARD CARD (NO SIDEBAR) ⭐ -->
+
 <div class="dashboard-card">
 
 <h1>📊 Data Analyst Dashboard</h1>

@@ -1,5 +1,5 @@
 <?php
-require_once "send_certif.php";
+require_once "../   control/send_certif.php";
 
 $success = "";
 

@@ -5,7 +5,7 @@ header("Content-Type: application/json");
 $input = json_decode(file_get_contents("php://input"), true);
 $userQuestion = $input["question"] ?? "";
 
-/* 🔑 METS ICI TA CLÉ API OPENAI */
+
 $apiKey = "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";
 
 $payload = [
@@ -33,11 +33,11 @@ curl_setopt($ch, CURLOPT_HTTPHEADER, [
 ]);
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
-curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); // IMPORTANT POUR LOCALHOST
+curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
 
 $response = curl_exec($ch);
 
-/* 🔍 DEBUG SI CURL FAIL */
+
 if (!$response) {
     echo json_encode(["hint" => "Erreur cURL : " . curl_error($ch)]);
     exit;

@@ -1,12 +1,12 @@
 <?php
-require_once "fpdf/fpdf.php";
+require_once "../control/fpdf/fpdf.php";
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
-require_once "PHPMailer/src/PHPMailer.php";
-require_once "PHPMailer/src/Exception.php";
-require_once "PHPMailer/src/SMTP.php";
+require_once "../control/PHPMailer/src/PHPMailer.php";
+require_once "../control/PHPMailer/src/Exception.php";
+require_once "../control/PHPMailer/src/SMTP.php";
 
 
 function genererCertificat($nom, $score, $odd) {

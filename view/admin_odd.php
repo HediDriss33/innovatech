@@ -31,7 +31,7 @@ $odds = $pdo->query("SELECT DISTINCT odd FROM question ORDER BY odd ASC")->fetch
 <head>
     <meta charset="UTF-8">
     <title>Gestion ODD</title>
-    <link rel="stylesheet" href="../style/style_dark.css">
+    <link rel="stylesheet" href="../view/style/style_dark.css">
 </head>
 
 <body>
