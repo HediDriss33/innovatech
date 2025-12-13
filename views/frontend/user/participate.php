@@ -22,7 +22,7 @@ $events = $events ?? [];
 <body>
     <header>
         <div class="navbar">
-            <a href="<?= $BASE_URL_ROOT ?>index.php?entity=event&action=index" class="logo glow-text">InnovaTech</a>
+            <a href="<?= $BASE_URL_ROOT ?>index.php?entity=event&action=LIST" class="logo glow-text">InnovaTech</a>
         </div>
     </header>
 
