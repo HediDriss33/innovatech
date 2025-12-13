@@ -50,17 +50,28 @@ class EventController {
             'date_min' => $_GET['date_min'] ?? '',
             'date_max' => $_GET['date_max'] ?? '',
         ];
-            $userId = $_SESSION['user']['id'] ?? null; 
-
+        $userId = $_SESSION['user']['id'] ?? null; 
         $events = $this->eventModel->getAllEvents($filters, $userId);
         $sponsors = $this->sponsorModel->getAllSponsors() ?? [];
         $available_categories = $this->eventModel->getDistinctCategories() ?? []; 
-
+        foreach ($events as &$event) { 
+            $eventId = (int)($event['event_id'] ?? 0);
+            $capacity = (int)($event['max_participants'] ?? 0); 
+            $approvedParticipants = $this->participationModel->countApprovedByEventId($eventId); 
+            if ($capacity > 0) {
+                $placesRestantes = max(0, $capacity - $approvedParticipants); 
+            } else {
+                $placesRestantes = -1;
+            }
+            $event['places_restantes'] = $placesRestantes;
+            $event['participants_approuves'] = $approvedParticipants;
+        }
+        unset($event); 
         $status = $_GET['status'] ?? null;
         $message = $_GET['message'] ?? null;
         
         extract([
-            'events' => $events,
+            'events' => $events, 
             'sponsors' => $sponsors,
             'available_categories' => $available_categories,
             'status' => $status,
@@ -76,17 +87,8 @@ class EventController {
         }
         require_once $view_path;
     }
-    
     public function dashboard(): void {
-        // Redirection si l'utilisateur n'est pas admin, à décommenter lorsque la gestion des utilisateurs est finalisée
-        /* if (!isset($_SESSION['is_admin']) || !$_SESSION['is_admin']) {
-            header('Location: index.php?entity=user&action=login');
-            exit;
-        }
-        */
-
         global $BASE_URL, $BASE_URL_ROOT;
-        
         $stats = [
             'total_events' => 0,
             'total_sponsors' => 0,
@@ -98,20 +100,15 @@ class EventController {
 
         
         try {
-            // Récupération des stats (Fonctionne déjà)
             $stats['total_events'] = $this->eventModel->countAllEvents() ?? 0;
             $stats['total_sponsors'] = $this->sponsorModel->countAllSponsors() ?? 0;
             $stats['total_participations'] = $this->participationModel->countAllParticipants() ?? 0;
             $stats['pending_registrations'] = $this->participationModel->countPendingParticipations() ?? 0; 
-            // Récupération des événements récents (Le modèle EventModel::getRecent sera mis à jour pour être moins strict)
             $recent_events = $this->eventModel->getRecent(5) ?? []; 
-            
-            // Récupération des inscriptions récentes (Le modèle a été corrigé/validé)
             $recent_registrations = $this->participationModel->getRecent(5) ?? []; 
             
         } catch (\PDOException $e) {
             error_log("Erreur PDO dans EventController::dashboard: " . $e->getMessage());
-            // Ajouter ici une gestion d'erreur utilisateur si nécessaire, mais l'erreur_log suffit pour le débogage
         }
 
         $status = $_GET['status'] ?? null;

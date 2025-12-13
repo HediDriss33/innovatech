@@ -1,51 +1,43 @@
+const validateEmail = (email) => {
+  if (!email) return false;
+  const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return re.test(String(email).toLowerCase());
+};
+
+const validateUrl = (url) => {
+  if (!url) return false;
+  const urlPattern =
+    /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/;
+  return urlPattern.test(url);
+};
+
+const clearErrors = (form) => {
+  form.querySelectorAll(".error-message").forEach((el) => el.remove());
+  form
+    .querySelectorAll(".input-error")
+    .forEach((el) => el.classList.remove("input-error"));
+};
+
+const displayError = (element, message) => {
+  element.classList.add("input-error");
+  element.parentNode
+    .querySelectorAll(".error-message")
+    .forEach((el) => el.remove());
+
+  const errorDiv = document.createElement("div");
+  errorDiv.className = "error-message";
+  errorDiv.textContent = message;
+  errorDiv.style.color = "hsl(var(--destructive))";
+
+  if (element.parentNode) {
+    element.parentNode.insertBefore(errorDiv, element.nextSibling);
+  }
+  element.focus();
+};
 document.addEventListener("DOMContentLoaded", () => {
   console.log(
     "✅ JS LOADED: Script.js initialisé et DOMContentLoaded déclenché."
   );
-
-  // --- Fonctions Utilitaires ---
-
-  const validateEmail = (email) => {
-    if (!email) return false;
-    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return re.test(String(email).toLowerCase());
-  };
-
-  const validateUrl = (url) => {
-    if (!url) return false;
-    // Regex robuste pour l'URL
-    const urlPattern =
-      /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/;
-    return urlPattern.test(url);
-  };
-
-  const clearErrors = (form) => {
-    form.querySelectorAll(".error-message").forEach((el) => el.remove());
-    form
-      .querySelectorAll(".input-error")
-      .forEach((el) => el.classList.remove("input-error"));
-  };
-
-  const displayError = (element, message) => {
-    element.classList.add("input-error");
-    // Supprime tous les messages d'erreur existants pour cet élément
-    element.parentNode
-      .querySelectorAll(".error-message")
-      .forEach((el) => el.remove());
-
-    const errorDiv = document.createElement("div");
-    errorDiv.className = "error-message";
-    errorDiv.textContent = message;
-    errorDiv.style.color = "hsl(var(--destructive))"; // Ajout d'un style d'erreur visuel si non défini par CSS
-
-    if (element.parentNode) {
-      element.parentNode.insertBefore(errorDiv, element.nextSibling);
-    }
-    element.focus();
-  };
-
-  // --- Validation Formulaire Événement ---
-
   const eventForm = document.getElementById("event-form-client");
   if (eventForm) {
     console.log("🟢 EVENT-FORM: Écouteur activé.");
@@ -107,7 +99,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         if (
           isValid &&
-          eventForm.action.includes("action=store") && // Vérifie si on est en création
+          eventForm.action.includes("action=store") &&
           eventImage
         ) {
           if (eventImage.files.length === 0) {
@@ -131,9 +123,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
-
-  // --- Validation Formulaire Participation ---
-
   const participationForm = document.getElementById(
     "participation-form-client"
   );
@@ -210,9 +199,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
-
-  // --- Validation Formulaire Sponsor (Corrigé et Complété) ---
-
   const sponsorForm = document.getElementById("sponsor-form-client");
   if (sponsorForm) {
     console.log("🟢 SPONSOR-FORM: Écouteur activé.");
@@ -223,10 +209,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const sponsorName = document.getElementById("nom_sponsor");
         const sponsorSite = document.getElementById("site_web");
-        // Récupération du champ Montant
         const sponsorAmount = document.getElementById("montant_sponsor");
-
-        // 1. Validation Nom du Sponsor (nom_sponsor)
         if (sponsorName && sponsorName.value.trim().length < 3) {
           displayError(
             sponsorName,
@@ -234,8 +217,6 @@ document.addEventListener("DOMContentLoaded", () => {
           );
           isValid = false;
         }
-
-        // 2. Validation Site Web (site_web) - Obligatoire
         if (sponsorSite && sponsorSite.value.trim() === "") {
           displayError(sponsorSite, "Le site web est obligatoire.");
           isValid = false;
@@ -248,8 +229,6 @@ document.addEventListener("DOMContentLoaded", () => {
             isValid = false;
           }
         }
-
-        // 3. Validation Montant (montant_sponsor) - Doit être un nombre valide si rempli
         if (isValid && sponsorAmount && sponsorAmount.value.trim() !== "") {
           const amountValue = parseFloat(sponsorAmount.value);
           if (isNaN(amountValue) || amountValue < 0) {

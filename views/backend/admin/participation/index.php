@@ -1,13 +1,8 @@
 <?php
-// On récupère les variables nécessaires si elles n'existent pas (définies par le contrôleur)
 $title = $title ?? 'Gestion des Participations';
 $participations = $participations ?? []; 
 $filter = $filter ?? 'all'; 
 $pending_count = $pending_count ?? 0; 
-
-// --- DÉFINITION DU CHEMIN DES ASSETS ---
-// Variable utilisée pour tous les liens (CSS, images, etc.)
-// Nous la définissons ici puisque cette vue inclut le <head>
 $BASE_PATH_URL = '/innova_tech/'; 
 $ASSETS_URL = $BASE_PATH_URL . 'views/frontend/assets/'; 
 ?>
@@ -41,7 +36,6 @@ $ASSETS_URL = $BASE_PATH_URL . 'views/frontend/assets/';
     <h2 class="glow-text mb-4" style="text-align: center;"><?= htmlspecialchars($title) ?></h2>
 
     <?php 
-    // Affichage des messages de session
     if (isset($_SESSION['success_message'])): ?>
         <div class="alert alert-success glass-card mb-3"><?= htmlspecialchars($_SESSION['success_message']) ?></div>
         <?php unset($_SESSION['success_message']); 

@@ -12,11 +12,6 @@ class SponsorModel {
         $this->pdo = $pdo;
         $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION); 
     }
-    
-    // ------------------------------------
-    // --- CRUD (Create, Read, Update, Delete) ---
-    // ------------------------------------
-    
     public function create(array $data): bool {
         try {
             $query = "INSERT INTO {$this->table} (nom_sponsor, montant_sponsor, site_web) 
@@ -82,10 +77,6 @@ class SponsorModel {
             return [];
         }
     }
-    /**
-     * Alias de getAll() pour la compatibilité avec EventController.
-     * @return array Tableau de tous les sponsors.
-     */
     public function getAllSponsors(): array
     {
         return $this->getAll();
@@ -100,11 +91,6 @@ class SponsorModel {
             return null;
         }
     }
-    /**
-     * Récupère les IDs des sponsors associés à un événement.
-     * @param int $eventId L'ID de l'événement.
-     * @return array Liste des IDs de sponsors (en tant que chaînes de caractères).
-     */
     public function getAssociatedSponsorIds(int $eventId): array {
         try {
             $query = "SELECT sponsor_id FROM {$this->joinTable} WHERE event_id = :event_id";
@@ -113,8 +99,6 @@ class SponsorModel {
             $stmt->execute();
             
             $results = $stmt->fetchAll(PDO::FETCH_COLUMN) ?: []; 
-            
-            // Conversion en string pour la comparaison stricte (in_array(..., true)) dans la vue
             return array_map('strval', $results);
             
         } catch (PDOException $e) {
@@ -122,14 +106,6 @@ class SponsorModel {
             return [];
         }
     }
-    
-    /**
-     * Met à jour l'ensemble des sponsors associés à un événement donné.
-     * Utilise une transaction pour garantir l'intégrité : efface tout, puis insère les nouveaux.
-     * @param int $eventId L'ID de l'événement.
-     * @param array $newSponsorIds Les IDs des sponsors à associer (entiers).
-     * @return bool Succès de l'opération.
-     */
     public function updateEventSponsors(int $eventId, array $newSponsorIds): bool {
         error_log("DEBUG: Début de updateEventSponsors pour Event ID: " . $eventId);
         error_log("DEBUG: Sponsors ID reçus: " . print_r($newSponsorIds, true));

@@ -81,7 +81,6 @@ $chart_data_js = '[' . implode(', ', $chart_data) . ']';
             <li><a href="<?= $BASE_URL_ROOT ?>index.php?entity=event&action=index" class="neon-line">Événements</a></li>
             <li><a href="<?= $BASE_URL_ROOT ?>index.php?entity=sponsor&action=index" class="neon-line">Sponsors</a></li>
             <li><a href="<?= $BASE_URL_ROOT ?>index.php?entity=participation&action=index" class="neon-line">Participations</a></li>
-            <li><a href="<?= $BASE_URL_ROOT ?>index.php?entity=user&action=logout" class="cta-button-outline">Déconnexion</a></li> 
         </ul>
     </nav>
 </header>

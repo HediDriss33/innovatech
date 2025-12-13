@@ -14,9 +14,6 @@ class ParticipationController {
     private EventModel $eventModel; 
     private SponsorModel $sponsorModel;
     private string $project_root_path; 
-
-    // CORRECTION du constructeur : La syntaxe était incorrecte. 
-    // Utilisation de l'injection de dépendances pour initialiser les propriétés.
     public function __construct(
         \PDO $pdo, 
         \models\EventModel $eventModel,           
@@ -32,26 +29,75 @@ class ParticipationController {
         $this->eventModel = $eventModel; 
         $this->sponsorModel = $sponsorModel;
         $this->participationModel = $participationModel;
-        
         $this->project_root_path = $project_root_path;
     }
 
     private function generateRedirectUrl(string $entity, string $action = 'index', array $params = []): string {
         global $BASE_URL_ROOT; 
-        // NOTE: Utilisation de $BASE_URL_ROOT qui doit être défini dans index.php
         $root = $BASE_URL_ROOT ?? '/innova_tech/'; 
-        
         $url = "{$root}index.php?entity={$entity}&action={$action}";
         foreach ($params as $key => $value) {
             $url .= "&" . urlencode((string)$key) . "=" . urlencode((string)$value);
         }
         return $url;
     }
+
+public function create(): void {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        header('Location: ' . $this->generateRedirectUrl('event', 'show', ['error' => urlencode('Méthode non autorisée')]));
+        exit;
+    }
+
+    $eventId = filter_input(INPUT_POST, 'event_id', FILTER_VALIDATE_INT);
+    if (!$eventId) {
+        header('Location: ' . $this->generateRedirectUrl('event', 'index', ['error' => urlencode('Événement non spécifié.')]));
+        exit;
+    }
+    $maxCapacity = $this->eventModel->getCapacity($eventId);
+    $currentParticipants = $this->participationModel->countByEventId($eventId); 
     
-    // NOTE: Cette méthode est appelée au début de chaque action admin pour vérifier l'accès.
+    if ($maxCapacity !== null && $maxCapacity > 0 && $currentParticipants >= $maxCapacity) {
+        header('Location: ' . $this->generateRedirectUrl('event', 'show', [
+            'id' => $eventId,
+            'status' => 'error',
+            'message' => urlencode("L'événement est complet (Capacité maximale atteinte : {$maxCapacity} participants).")
+        ]));
+        exit;
+    }
+    $data = [
+        'event_id' => $eventId,
+        'nom' => filter_input(INPUT_POST, 'nom_participant', FILTER_SANITIZE_STRING),
+        'prenom' => filter_input(INPUT_POST, 'prenom_participant', FILTER_SANITIZE_STRING),
+        'email' => filter_input(INPUT_POST, 'email_participant', FILTER_SANITIZE_EMAIL),
+        'telephone' => filter_input(INPUT_POST, 'telephone', FILTER_SANITIZE_STRING),
+        'user_id' => $_SESSION['user_id'] ?? null, 
+    ];
+    if ($this->participationModel->userAlreadyParticipated($eventId, $data['email'], $data['user_id'])) {
+         header('Location: ' . $this->generateRedirectUrl('event', 'show', [
+            'id' => $eventId,
+            'status' => 'warning',
+            'message' => urlencode("Vous êtes déjà inscrit(e) à cet événement.")
+        ]));
+        exit;
+    }
+
+
+    if ($this->participationModel->create($data)) {
+        $message = "Votre demande d'inscription a été soumise avec succès. Statut initial : " . ($data['user_id'] ? 'Approuvée' : 'En attente de modération') . ".";
+        $status = 'success';
+    } else {
+        $message = "Erreur lors de l'enregistrement de votre participation.";
+        $status = 'error';
+    }
+    header('Location: ' . $this->generateRedirectUrl('event', 'show', [
+        'id' => $eventId,
+        'status' => $status,
+        'message' => urlencode($message)
+    ]));
+    exit;
+}
     private function checkAdminAccess(): void {
         if (!isset($_SESSION['is_admin']) || !$_SESSION['is_admin']) {
-            // Utilisation de la méthode générée pour la redirection
             header('Location: ' . $this->generateRedirectUrl('user', 'login', ['redirect' => 'participation']));
             exit;
         }
@@ -95,20 +141,14 @@ class ParticipationController {
         }
         require_once $view_path;
     }
-
-    // NOUVELLE MÉTHODE CORRIGÉE : Utilise l'objet $this->participationModel injecté.
     public function updateStatus(): void 
     {
         $this->checkAdminAccess();
-        
-        // 1. VÉRIFICATION DE LA MÉTHODE HTTP (le formulaire envoie en POST)
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $_SESSION['error_message'] = "Méthode non autorisée.";
             header('Location: ' . $this->generateRedirectUrl('participation', 'index'));
             exit;
         }
-
-        // 2. RÉCUPÉRATION DES DONNÉES DU FORMULAIRE
         $participationId = filter_input(INPUT_POST, 'participation_id', FILTER_VALIDATE_INT);
         $newStatus = filter_input(INPUT_POST, 'new_status', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
         $currentFilter = filter_input(INPUT_GET, 'filter', FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?? 'all';
@@ -118,12 +158,7 @@ class ParticipationController {
             header('Location: ' . $this->generateRedirectUrl('participation', 'index', ['filter' => $currentFilter]));
             exit;
         }
-        
-        // 3. APPEL DU MODÈLE INJECTÉ ($this->participationModel)
-        // La méthode updateStatus() du Modèle s'occupe de la DB et des vérifications de statut.
         $success = $this->participationModel->updateStatus($participationId, $newStatus);
-
-        // 4. GESTION DE LA RÉPONSE ET REDIRECTION
         if ($success) {
             $_SESSION['success_message'] = "Le statut de la participation (ID: {$participationId}) a été mis à jour à '" . ucfirst($newStatus) . "'.";
         } else {
@@ -143,7 +178,6 @@ class ParticipationController {
             $message = 'ID de participation manquant ou invalide.';
             $status = 'error';
         } else {
-            // Utilisation du modèle injecté
             if ($this->participationModel->delete($participationId)) {
                 $message = 'Participation supprimée avec succès.';
                 $status = 'success';
@@ -160,5 +194,4 @@ class ParticipationController {
             'filter' => $current_filter
         ]));
         exit;
-    }
-}
+    }}

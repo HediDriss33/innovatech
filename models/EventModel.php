@@ -18,14 +18,10 @@ class EventModel {
         $this->pdo = $pdo; 
         $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     }
-    
-    // --- 1. Méthode pour l'index Front-end (Filtres) ---
     public function getAllEvents(array $filters = [], ?int $userId = null): array {
         $where = [];
         $params = [];
         $joinUser = '';
-        
-        // --- Construction de la clause WHERE ---
         if (!empty($filters['keyword'])) {
             $keyword = "%" . $filters['keyword'] . "%";
             $where[] = "(e.nom_event LIKE :keyword OR e.description_event LIKE :keyword)";
@@ -54,11 +50,7 @@ class EventModel {
             $where[] = "e.date_event <= :date_max";
             $params[':date_max'] = $filters['date_max'] . ' 23:59:59';
         }
-
-        // Par défaut, n'afficher que les événements à venir ou ceux qui sont très récents (FRONT-END)
         $where[] = "e.date_event >= DATE_SUB(NOW(), INTERVAL 1 DAY)"; 
-        
-        // --- Construction de la jointure utilisateur (pour favoris/participation) ---
         $selectUserStatus = 'NULL AS is_favorited, NULL AS user_participation_status';
 
         if ($userId !== null) {
@@ -72,8 +64,6 @@ class EventModel {
         }
         
         $whereClause = !empty($where) ? "WHERE " . implode(' AND ', $where) : "";
-
-        // --- Construction de la requête finale ---
         $query = "
             SELECT 
                 e.*, 
@@ -110,16 +100,9 @@ class EventModel {
             return [];
         }
     }
-    
-    // --- 2. Méthode pour l'index d'administration (Liste complète) ---
-    /**
-     * Récupère TOUS les événements avec le compte de participants approuvés, pour la page de gestion admin.
-     */
     public function getAllEventsWithParticipationCount(int $limit = 0): array {
         
         $limitSql = ($limit > 0) ? "LIMIT :limit" : "";
-        
-        // Pas de clause WHERE pour l'Admin, on veut TOUT voir.
         $whereClause = ""; 
         $orderBy = "DESC"; 
 
@@ -153,14 +136,7 @@ class EventModel {
             return [];
         }
     }
-    
-    // --- 3. Méthode pour le Dashboard (Événements Récents) ---
-    /**
-     * Récupère les N événements à venir.
-     */
     public function getRecent(int $limit = 5): array {
-        
-        // 1. Requête principale: Événements à venir
         $query = "
             SELECT 
                 e.*, 
@@ -191,8 +167,6 @@ class EventModel {
         } catch (\PDOException $e) {
             error_log("Erreur dans EventModel::getRecent (Future Query): " . $e->getMessage());
         }
-
-        // 2. Requête de repli (Fallback) : Les plus récents (même passés)
         $fallback_query = "
             SELECT 
                 e.*, 
@@ -218,9 +192,6 @@ class EventModel {
             return [];
         }
     }
-    
-    // --- 4. Méthodes CRUD Standard et Utils ---
-
     public function getById(int $id): array|bool { 
         try {
             $query = "
@@ -301,8 +272,6 @@ class EventModel {
     
     public function delete(int $id): bool { 
         try {
-            // Note: Si vous avez des contraintes de clé étrangère (FK) sur les tables 'participation' ou 'favoris', 
-            // vous devrez gérer la suppression en cascade ou supprimer d'abord les lignes liées.
             $stmt = $this->pdo->prepare("DELETE FROM {$this->table} WHERE event_id = :id");
             return $stmt->execute([':id' => $id]); 
         } catch (PDOException $e) {

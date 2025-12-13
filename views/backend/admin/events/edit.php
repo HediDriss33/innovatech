@@ -5,7 +5,7 @@ $BASE_URL = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : 
 $event = $event ?? null; 
 $is_editing = !empty($event['event_id']);
 $title = $is_editing ? "Éditer l'Événement : " . htmlspecialchars($event['nom_event']) : "Créer un Nouvel Événement ✨";
-$action_url = 'index.php?entity=event&action=save'; // Action est toujours 'save', l'ID détermine le create/update
+$action_url = 'index.php?entity=event&action=save'; 
 if ($is_editing) {
     $action_url .= '&id=' . htmlspecialchars($event['event_id']);
 }

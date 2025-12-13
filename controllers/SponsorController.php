@@ -115,13 +115,13 @@ class SponsorController {
             $message = 'Erreur critique de base de données. (Vérifiez le message exact dans vos logs)'; 
         }
         
-        $this->redirectWithStatus($success, $message, 'sponsor', 'adminIndex'); // Changé 'index' en 'adminIndex'
+        $this->redirectWithStatus($success, $message, 'sponsor', 'adminIndex'); 
     }
     public function delete(): void {
         $sponsorId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
         
         if (!$sponsorId) {
-            $this->redirectWithStatus(false, 'ID manquant pour la suppression.', 'sponsor', 'adminIndex'); // Changé 'index' en 'adminIndex'
+            $this->redirectWithStatus(false, 'ID manquant pour la suppression.', 'sponsor', 'adminIndex'); 
             return;
         }
 
@@ -129,7 +129,7 @@ class SponsorController {
         
         $message = $success ? 'Sponsor supprimé avec succès.' : 'Erreur lors de la suppression du sponsor. (Vérifiez les clés étrangères dans la DB)';
         
-        $this->redirectWithStatus($success, $message, 'sponsor', 'adminIndex'); // Changé 'index' en 'adminIndex'
+        $this->redirectWithStatus($success, $message, 'sponsor', 'adminIndex'); 
     }
     public function association(): void {
         $title = "Gestion des Associations Sponsors/Événements";

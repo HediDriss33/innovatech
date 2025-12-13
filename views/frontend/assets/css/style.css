@@ -444,4 +444,184 @@
 /* Pour les grands tableaux, assure une bonne lisibilité */
 .data-table {
     min-width: 800px; /* Assure que le tableau ne soit pas trop compressé */
+}/* ==========================================================================
+   6. Styles Spécifiques aux Événements et Formulaires (Nouveaux Ajouts)
+   ========================================================================== */
+
+/* --- Mise en Page et Utilitaires --- */
+
+/* Espace autour du contenu pour ne pas être caché par le header fixe */
+#content-wrapper {
+  padding-top: 100px; /* Espace pour l'en-tête fixe */
+  padding-bottom: 50px;
+}
+
+.d-flex { display: flex; }
+.mb-4 { margin-bottom: 1.5rem; }
+.mb-5 { margin-bottom: 2.5rem; }
+.mt-5 { margin-top: 2.5rem; }
+
+/* Séparateur Neon */
+.neon-divider {
+  height: 3px;
+  background: var(--gradient-primary);
+  box-shadow: 0 0 15px hsl(var(--primary) / 0.7);
+  margin: 4rem 0;
+  border-radius: 2px;
+}
+
+/* --- Barre de Recherche (Search Bar) --- */
+
+.search-bar-container {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto 2rem;
+}
+
+.search-form {
+  display: flex;
+  border: 1px solid hsl(var(--primary) / 0.5);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: hsl(var(--input));
+  box-shadow: 0 0 10px hsl(var(--primary) / 0.2);
+}
+
+.search-input {
+  flex-grow: 1;
+  border: none;
+  padding: 0.75rem 1rem;
+  background: transparent;
+  color: hsl(var(--foreground));
+  font-size: 1rem;
+}
+
+.search-input:focus {
+  outline: none;
+}
+
+.search-button {
+  background: var(--gradient-primary);
+  color: hsl(var(--primary-foreground));
+  border: none;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  font-size: 1.1rem;
+  transition: opacity 0.3s;
+}
+
+.search-button:hover {
+  opacity: 0.8;
+}
+
+.search-results-info {
+  text-align: center;
+  margin-top: 0.75rem;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.9em;
+}
+
+.clear-search-link {
+  color: hsl(var(--primary));
+  text-decoration: none;
+}
+.clear-search-link:hover {
+  text-decoration: underline;
+}
+
+/* --- Cartes d'Événement --- */
+
+/* Ajustement du padding des cartes pour les rendre plus compactes pour les listes */
+.glass-card {
+  padding: 1.5rem; 
+}
+
+/* Bouton de Favori (Heart Button) */
+
+.favorite-button {
+  background: rgba(0, 0, 0, 0.5);
+  border: none;
+  border-radius: 50%;
+  color: white;
+  cursor: pointer;
+  padding: 8px;
+  z-index: 10;
+  transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.favorite-button:hover {
+  transform: scale(1.1);
+  background: rgba(0, 0, 0, 0.7);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+.favorite-button.is-favorite {
+  color: #FF4136; /* Rouge vif pour le cœur rempli */
+  background: rgba(255, 65, 54, 0.2);
+  box-shadow: 0 0 15px rgba(255, 65, 54, 0.8);
+}
+
+.favorite-button.is-favorite:hover {
+  box-shadow: 0 0 20px rgba(255, 65, 54, 1);
+}
+
+/* --- Section Sponsors --- */
+
+.sponsors-section {
+  padding: 2rem 0;
+}
+
+.sponsors-grid {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 2rem;
+}
+
+.sponsor-card {
+  flex: 0 1 200px;
+  text-align: center;
+  padding: 15px;
+  border-radius: var(--radius);
+  transition: transform 0.3s;
+}
+
+.sponsor-card:hover {
+  transform: scale(1.03);
+  box-shadow: var(--shadow-neon);
+}
+
+.sponsor-card h4 {
+  font-size: 1.1em;
+  color: hsl(var(--primary));
+  margin-bottom: 0.5rem;
+}
+
+.sponsor-card img {
+  max-width: 100%; 
+  height: auto; 
+  max-height: 50px; 
+  margin-bottom: 10px;
+  object-fit: contain;
+}
+
+.action-button.secondary-button {
+  background: hsl(var(--secondary));
+  border: 1px solid hsl(var(--border));
+  color: hsl(var(--secondary-foreground));
+  padding: 5px 10px;
+  font-size: 0.8em;
+  border-radius: 0.5rem;
+  text-decoration: none;
+  display: inline-block;
+  transition: var(--transition-smooth);
+}
+
+.action-button.secondary-button:hover {
+  background: hsl(var(--secondary) / 0.8);
+  border-color: hsl(var(--primary));
+  box-shadow: 0 0 5px hsl(var(--primary) / 0.4);
 }

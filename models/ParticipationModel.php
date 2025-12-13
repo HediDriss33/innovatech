@@ -11,17 +11,12 @@ class ParticipationModel {
     private string $table = 'participation';
     private string $event_table = 'events'; 
     private string $user_table = 'users'; 
+    private string $favorites_table = 'user_favorites'; 
 
     public function __construct(\PDO $pdo) {
         $this->pdo = $pdo;
-        // Ceci est une bonne pratique pour le développement
         $this->pdo->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION); 
     }
-
-    // =================================================================================
-    // 1. CRUD ET ACTIONS
-    // =================================================================================
-
     public function create(array $data): bool {
         $initial_status = ($data['user_id'] ?? null) !== null ? 'approved' : 'pending';
         
@@ -48,21 +43,6 @@ class ParticipationModel {
             return false;
         }
     }
-
-    /**
-     * Met à jour le statut d'une participation spécifique.
-     * @param int $id L'ID de la participation.
-     * @param string $status Le nouveau statut ('pending', 'approved', 'rejected').
-     * @return bool Vrai si la mise à jour a réussi, Faux sinon.
-     */
-// models/ParticipationModel.php
-
-// ... (à l'intérieur de la classe ParticipationModel)
-
-    /**
-     * Met à jour le statut d'une participation spécifique.
-     * Utilise NOW() pour mettre à jour la date d'inscription, car 'updated_at' n'existe pas.
-     */
     public function updateStatus(int $id, string $status): bool 
     {
         $allowedStatuses = ['pending', 'approved', 'rejected'];
@@ -70,10 +50,6 @@ class ParticipationModel {
             error_log("Tentative de statut invalide: " . $status);
             return false;
         }
-        
-        // REQUÊTE CORRIGÉE : Suppression de 'updated_at'
-        // Nous mettons à jour 'date_inscription' pour marquer la dernière modification, 
-        // sinon nous la laissons telle quelle. Choisissons de ne mettre à jour QUE le statut.
         $query = "UPDATE {$this->table} SET status = :status WHERE participation_id = :id";
         
         try {
@@ -96,13 +72,6 @@ class ParticipationModel {
             return false;
         }
     }
-
-// ... (le reste du fichier)
-    /**
-     * Supprime une participation (méthode attendue par le contrôleur).
-     * NOTE: Renommée de deleteById à delete pour correspondre à la convention
-     * si votre contrôleur l'appelle avec `$this->participationModel->delete($id)`.
-     */
     public function delete(int $id): bool {
         $query = "DELETE FROM {$this->table} WHERE participation_id = :id";
         try {
@@ -113,12 +82,6 @@ class ParticipationModel {
             return false;
         }
     }
-
-
-    // =================================================================================
-    // 2. VÉRIFICATIONS
-    // =================================================================================
-
     public function userAlreadyParticipated(int $eventId, string $email, ?int $userId = null): bool {
         $query = "SELECT COUNT(*) FROM {$this->table} 
                     WHERE event_id = :event_id 
@@ -130,22 +93,16 @@ class ParticipationModel {
             $stmt->execute([
                 ':event_id' => $eventId,
                 ':email' => $email,
-                // Si $userId est null, PDO le gère comme NULL
                 ':user_id' => $userId 
             ]);
             return (bool) $stmt->fetchColumn();
 
         } catch (\PDOException $e) { 
             error_log("Erreur de vérification double inscription: " . $e->getMessage());
-            return true; // En cas d'erreur DB, on bloque par sécurité
+            return true; 
         }
     }
-    
-    // =================================================================================
-    // 3. COMPTAGE
-    // =================================================================================
-
-    public function countByEventId(int $eventId): int {
+    public function countApprovedByEventId(int $eventId): int {
         $query = "SELECT COUNT(*) FROM {$this->table} WHERE event_id = :event_id AND status = 'approved'";
         try {
             $stmt = $this->pdo->prepare($query);
@@ -176,12 +133,6 @@ class ParticipationModel {
             return 0;
         }
     }
-    
-    // =================================================================================
-    // 4. RÉCUPÉRATION (GETTERS)
-    // =================================================================================
-   
-    // Cette fonction est le corps de la récupération filtrée
     public function getParticipationsByStatus(string $filter = 'all'): array {
         $filter = trim(strtolower($filter));
 
@@ -217,8 +168,6 @@ class ParticipationModel {
             return [];
         }
     }
-
-    // Le contrôleur appelle cette fonction
     public function getFilteredParticipations(string $filter = 'all'): array {
         return $this->getParticipationsByStatus($filter);
     }

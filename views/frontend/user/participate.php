@@ -2,16 +2,13 @@
 global $BASE_URL, $BASE_URL_ROOT; 
 $sponsors = $sponsors ?? [];
 $total_sponsors = count($sponsors); 
-
 $errors = $_SESSION['errors'] ?? [];
 $old_post = $_SESSION['old_post'] ?? [];
 unset($_SESSION['errors'], $_SESSION['old_post']);
-
 $preselect_event_id = $_GET['event_id'] ?? $old_post['event_id'] ?? null;
-
 $status = $_GET['status'] ?? null;
 $message = $_GET['message'] ?? null;
-
+$events = $events ?? [];
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -25,7 +22,7 @@ $message = $_GET['message'] ?? null;
 <body>
     <header>
         <div class="navbar">
-            <a href="<?= $BASE_URL_ROOT ?>index.php?entity=main&action=home" class="logo glow-text">InnovaTech</a>
+            <a href="<?= $BASE_URL_ROOT ?>index.php?entity=event&action=index" class="logo glow-text">InnovaTech</a>
         </div>
     </header>
 
@@ -55,7 +52,7 @@ $message = $_GET['message'] ?? null;
             <?php endif; ?>
 
             <h2 class="glow-text mb-4" style="text-align: center;">Événements InnovaTech</h2>
-            
+
             <?php 
                 if (empty($events)): 
             ?>
@@ -63,23 +60,22 @@ $message = $_GET['message'] ?? null;
             <?php else: ?>
                 <div class="d-flex" style="flex-wrap: wrap; gap: 20px; margin-bottom: 30px;">
                     <?php foreach ($events as $event): 
-                                                $max_participants = (int)($event['max_participants'] ?? 0);
-                        $current_participants = (int)($event['current_participants'] ?? 0); 
+                        $max_participants = (int)($event['max_participants'] ?? 0);
+                        $current_participants = (int)($event['participants_approuves'] ?? 0); 
                         $user_registered = (bool)($event['user_registered'] ?? false); 
-                        
-                        $places_restantes = ($max_participants > 0) ? ($max_participants - $current_participants) : -1;
-                        $is_full = $places_restantes === 0;
+                        $places_restantes = (int)($event['places_restantes'] ?? -1); 
+                        $is_full = ($places_restantes === 0) && ($max_participants > 0);
                         $button_disabled = $is_full || $user_registered;
                         
                         $image_file = htmlspecialchars($event['image_path'] ?? 'default.png'); 
                         $image_path = $BASE_URL . "assets/images/" . $image_file; 
                         
                         $event_lieu = htmlspecialchars($event['lieu'] ?? 'Adresse non spécifiée');
-                        $event_id_map = htmlspecialchars($event['event_id']); // Conservé car utilisé par le bouton
+                        $event_id_map = htmlspecialchars($event['event_id']); 
                         ?>
+                        
                         <div class="glass-card" style="flex: 1 1 300px; max-width: calc(50% - 10px);">
-                            
-                            <div style="height: 180px; overflow: hidden; margin-bottom: 15px; border-radius: 10px; border: 1px solid rgba(0, 255, 255, 0.5);">
+                            <div style="position: relative; height: 180px; overflow: hidden; margin-bottom: 15px; border-radius: 10px; border: 1px solid rgba(0, 255, 255, 0.5);">
                                 <img src="<?= $image_path ?>" 
                                     alt="<?= htmlspecialchars($event['nom_event']) ?>" 
                                     style="width: 100%; height: 100%; object-fit: cover;">
@@ -132,24 +128,45 @@ $message = $_GET['message'] ?? null;
             <div class="neon-divider"></div>
             
             <section class="sponsors-section mt-5">
-                <h3 class="neon-text" style="text-align: center;">Nos Partenaires et Sponsors (<?= htmlspecialchars($total_sponsors) ?>)</h3>
+                <h3 class="neon-text" style="text-align: center;">
+                    Nos Partenaires et Sponsors (<?= htmlspecialchars($total_sponsors) ?>)
+                </h3>
                 
                 <?php if (!empty($sponsors)): ?>
                     <div class="sponsors-grid d-flex" style="justify-content: center; flex-wrap: wrap; gap: 20px;">
+                        
                         <?php foreach ($sponsors as $sponsor): ?>
                             <div class="sponsor-card glass-card" style="flex: 0 1 200px; text-align: center; padding: 15px;">
+                                
+                                <?php if (!empty($sponsor['site_web'])): ?>
+                                    <a 
+                                        href="<?= htmlspecialchars($sponsor['site_web']) ?>" 
+                                        target="_blank" 
+                                        style="text-decoration: none; color: inherit;"
+                                    >
+                                <?php endif; ?>
+
                                 <?php if (!empty($sponsor['logo_file'])): ?>
                                     <?php $logo_src = $BASE_URL . "assets/images/" . htmlspecialchars($sponsor['logo_file']); ?>
-                                    <img src="<?= $logo_src ?>" alt="<?= htmlspecialchars($sponsor['nom_sponsor']) ?> Logo" style="max-width: 100%; height: auto; max-height: 50px; margin-bottom: 10px;">
+                                    <img 
+                                        src="<?= $logo_src ?>" 
+                                        alt="<?= htmlspecialchars($sponsor['nom_sponsor']) ?> Logo" 
+                                        style="max-width: 100%; max-height: 50px; margin-bottom: 10px;"
+                                    >
                                 <?php endif; ?>
 
                                 <h4><?= htmlspecialchars($sponsor['nom_sponsor']) ?></h4>
-                                
-                                <?php if (!empty($sponsor['url_site'])): ?>
-                                    <a href="<?= htmlspecialchars($sponsor['url_site']) ?>" target="_blank" class="action-button secondary-button" style="font-size: 0.8em; padding: 5px 10px;">Visiter le site</a>
+
+                                <?php if (!empty($sponsor['site_web'])): ?>
+                                    <p style="font-size: 0.8em; color: var(--muted-foreground);">
+                                        <?= htmlspecialchars($sponsor['site_web']) ?>
+                                    </p>
+                                    </a>
                                 <?php endif; ?>
+
                             </div>
                         <?php endforeach; ?>
+                        
                     </div>
                 <?php else: ?>
                     <p style="text-align: center;">Nous recherchons activement des partenaires !</p>
@@ -185,7 +202,7 @@ $message = $_GET['message'] ?? null;
                     </div>
                 <?php endif; ?>
 
-                <form id="participation-form-client" action="<?= $BASE_URL_ROOT ?>index.php?entity=participation&action=store" method="POST">
+                <form id="participation-form-client" action="<?= $BASE_URL_ROOT ?>index.php?entity=participation&action=create" method="POST">
                     
                     <input type="hidden" id="form-event-id" name="event_id" value="<?= htmlspecialchars($preselect_event_id ?? '') ?>">
                     
@@ -233,8 +250,7 @@ $message = $_GET['message'] ?? null;
             <p>&copy; 2025 InnovaTech.</p>
         </div>
     </footer>
-
-    <script src="<?= $BASE_URL ?>assets/js/script.js" defer></script>
+    <script src="<?= $BASE_URL ?>assets/js/script.js" defer></script> 
     
     <script>
         document.addEventListener('DOMContentLoaded', function() {

@@ -6,9 +6,6 @@ if (ob_get_length() === 0) {
 if (session_status() == PHP_SESSION_NONE) {
     session_start();
 }
-if (!isset($_SESSION['is_admin']) || !$_SESSION['is_admin']) {
-    $_SESSION['is_admin'] = true; 
-}
 
 $BASE_PATH = __DIR__; 
 global $BASE_PATH;
@@ -57,7 +54,7 @@ if ($eventModel === null || $sponsorModel === null || $participationModel === nu
 }
 
 $entity = $_POST['entity'] ?? $_GET['entity'] ?? 'dashboard';
-$action = $_POST['action'] ?? $_GET['action'] ?? 'adminIndex'; // Changé le défaut pour l'admin
+$action = $_POST['action'] ?? $_GET['action'] ?? 'adminIndex'; 
 
 $id = $_POST['id'] ?? $_GET['id'] ?? null;
 $message = $_POST['message'] ?? $_GET['message'] ?? null;
@@ -84,14 +81,13 @@ try {
                 $fallbackToEvent = true;
                 error_log("Routeur INFO: Contrôleur non trouvé pour '{$entity}'. Fallback vers EventController.");
         }else {
-            // Si on n'arrive pas à charger ParticipationController, on ne doit pas tomber sur EventController
             http_response_code(500);
             die("ERREUR FATALE: Le contrôleur requis (" . $controllerClass . ") n'a pas pu être chargé. Vérifiez l'orthographe ou le fichier.");
        }
    } else {
-       $controllerClass = $shortControllerClass; // Utilise la version sans namespace si trouvée
+       $controllerClass = $shortControllerClass; 
    }
-}
+    }
     
     if ($fallbackToEvent) {
         $controllerClass = 'controllers\EventController'; 
