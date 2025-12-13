@@ -74,8 +74,7 @@ $events = $events ?? [];
                         $event_id_map = htmlspecialchars($event['event_id']); 
                         ?>
                         
-                        <div class="glass-card" style="flex: 1 1 300px; max-width: calc(50% - 10px);">
-                            <div style="position: relative; height: 180px; overflow: hidden; margin-bottom: 15px; border-radius: 10px; border: 1px solid rgba(0, 255, 255, 0.5);">
+                        <div class="glass-card" style="flex: 0 0 350px; max-width: 100%; margin-bottom: 20px;">                            <div style="position: relative; height: 180px; overflow: hidden; margin-bottom: 15px; border-radius: 10px; border: 1px solid rgba(0, 255, 255, 0.5);">
                                 <img src="<?= $image_path ?>" 
                                     alt="<?= htmlspecialchars($event['nom_event']) ?>" 
                                     style="width: 100%; height: 100%; object-fit: cover;">
