@@ -1,165 +1,268 @@
 <?php
 declare(strict_types=1);
+namespace models;
+
+use \PDO; 
+use \PDOException; 
+
 class ParticipationModel {
     
-    private PDO $pdo; 
-    private string $table = 'participation'; 
-    // Correction: Assurez-vous que le nom de la table correspond à la réalité
-    private string $eventTable = 'evenement'; // J'ai supposé 'evenement' ou 'event' au lieu de 'events'
+    private \PDO $pdo; 
+    private string $table = 'participation';
+    private string $event_table = 'events'; 
+    private string $user_table = 'users'; 
 
-    public function __construct(PDO $pdo) {
+    public function __construct(\PDO $pdo) {
         $this->pdo = $pdo;
-        $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        // Ceci est une bonne pratique pour le développement
+        $this->pdo->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION); 
     }
-    
-    // ------------------------------------
-    // --- CRUD ---
-    // ------------------------------------
-    
-// Fichier : models/ParticipationModel.php (Méthode create)
 
-public function create(array $data): bool {
-    try {
-        $query = "INSERT INTO {$this->table} (event_id, nom_participant, prenom_participant, email_participant, telephone, date_inscription) 
-                  VALUES (:event_id, :nom_participant, :prenom_participant, :email_participant, :telephone, NOW())"; 
-        
-        $stmt = $this->pdo->prepare($query); 
-        
-        // CORRECTION DE L'EMAIL : S'assurer qu'il est bien string, même s'il est filtré
-        $email_val = $data['email'] === false ? '' : $data['email']; 
-        
-        // L'exécution peut échouer ici (colonnes, NOT NULL, contrainte UNIQUE)
-        $success = $stmt->execute([
-            ':event_id' => $data['event_id'],
-            ':nom_participant' => $data['nom'], 
-            ':prenom_participant' => $data['prenom'], 
-            ':email_participant' => $email_val, 
-            ':telephone' => $data['telephone'] ?? null
-        ]); 
-        
-        if (!$success) {
-            // Si execute retourne false, c'est une erreur subtile (e.g. mauvais type, problème de clé)
-            error_log("ParticipationModel::create - Échec de l'exécution de la requête. Vérifiez les types de données.");
-        }
-        
-        return $success;
+    // =================================================================================
+    // 1. CRUD ET ACTIONS
+    // =================================================================================
 
-    } catch (PDOException $e) {
-        // En cas d'exception (e.g. Contrainte UNIQUE violée, Nom de colonne/table invalide)
-        $error_message = $e->getMessage();
-        error_log("Erreur PDO - ParticipationModel::create: " . $error_message);
-
-        // Cette ligne est cruciale pour le débogage : elle permet au contrôleur de savoir pourquoi ça a échoué.
-        // On stocke l'erreur réelle en session pour un débogage temporaire (À retirer en production !)
-        $_SESSION['debug_error_db'] = $error_message; 
+    public function create(array $data): bool {
+        $initial_status = ($data['user_id'] ?? null) !== null ? 'approved' : 'pending';
         
-        return false;
-    }
-}
-    public function deleteById(int $participationId): bool {
+        $query = "INSERT INTO {$this->table} 
+                    (event_id, nom_participant, prenom_participant, email_participant, telephone_participant, user_id, date_inscription, status)
+                    VALUES 
+                    (:event_id, :nom_participant, :prenom_participant, :email_participant, :telephone, :user_id, NOW(), :status)";
+        
         try {
-            $stmt = $this->pdo->prepare("DELETE FROM {$this->table} WHERE participation_id = :id"); 
-            return $stmt->execute([':id' => $participationId]); 
-        } catch (PDOException $e) {
-            error_log("Erreur PDO - ParticipationModel::deleteById: " . $e->getMessage());
+            $stmt = $this->pdo->prepare($query);
+            $stmt->bindValue(':event_id', $data['event_id'], \PDO::PARAM_INT); 
+            $stmt->bindValue(':nom_participant', $data['nom'] ?? null, \PDO::PARAM_STR);
+            $stmt->bindValue(':prenom_participant', $data['prenom'] ?? null, \PDO::PARAM_STR);
+            $stmt->bindValue(':email_participant', $data['email'] ?? null, \PDO::PARAM_STR);
+            $stmt->bindValue(':telephone', $data['telephone'] ?? null, \PDO::PARAM_STR);
+            $stmt->bindValue(':user_id', $data['user_id'] ?? null, $data['user_id'] === null ? \PDO::PARAM_NULL : \PDO::PARAM_INT); 
+            $stmt->bindValue(':status', $initial_status, \PDO::PARAM_STR);
+
+            return $stmt->execute();
+
+        } catch (\PDOException $e) { 
+            error_log("ERREUR SQL lors de la création de participation: " . $e->getMessage());
+            $_SESSION['debug_error_db'] = $e->getMessage();
             return false;
         }
     }
 
-    // ------------------------------------
-    // --- Méthodes requises par le ParticipationController (ALIAS) ---
-    // ------------------------------------
+    /**
+     * Met à jour le statut d'une participation spécifique.
+     * @param int $id L'ID de la participation.
+     * @param string $status Le nouveau statut ('pending', 'approved', 'rejected').
+     * @return bool Vrai si la mise à jour a réussi, Faux sinon.
+     */
+// models/ParticipationModel.php
+
+// ... (à l'intérieur de la classe ParticipationModel)
 
     /**
-     * @SEE countParticipantsByEvent : Alias pour le contrôleur.
+     * Met à jour le statut d'une participation spécifique.
+     * Utilise NOW() pour mettre à jour la date d'inscription, car 'updated_at' n'existe pas.
      */
-    public function countByEventId(int $eventId): int {
-        return $this->countParticipantsByEvent($eventId);
-    }
-
-    /**
-     * @SEE userAlreadyParticipated : Alias pour le contrôleur.
-     */
-    public function isAlreadyParticipating(string $email, int $eventId): bool {
-        return $this->userAlreadyParticipated($eventId, $email);
-    }
-
-    // ------------------------------------
-    // --- Logique Métier (Capacité et Unicité) ---
-    // ------------------------------------
-
-    /**
-     * Vérifie si un utilisateur (par email) a déjà participé à cet événement.
-     */
-    public function userAlreadyParticipated(int $eventId, string $email): bool {
+    public function updateStatus(int $id, string $status): bool 
+    {
+        $allowedStatuses = ['pending', 'approved', 'rejected'];
+        if (!in_array($status, $allowedStatuses, true)) {
+            error_log("Tentative de statut invalide: " . $status);
+            return false;
+        }
+        
+        // REQUÊTE CORRIGÉE : Suppression de 'updated_at'
+        // Nous mettons à jour 'date_inscription' pour marquer la dernière modification, 
+        // sinon nous la laissons telle quelle. Choisissons de ne mettre à jour QUE le statut.
+        $query = "UPDATE {$this->table} SET status = :status WHERE participation_id = :id";
+        
         try {
-            $query = "SELECT COUNT(*) FROM {$this->table} WHERE email_participant = :email AND event_id = :event_id";
             $stmt = $this->pdo->prepare($query);
-            $stmt->execute([':email' => $email, ':event_id' => $eventId]);
-            return (int)$stmt->fetchColumn() > 0;
-        } catch (PDOException $e) {
-            error_log("Erreur PDO - ParticipationModel::userAlreadyParticipated: " . $e->getMessage());
-            return true; 
+            
+            $success = $stmt->execute([
+                ':status' => $status, 
+                ':id' => $id
+            ]);
+
+            if (!$success || $stmt->rowCount() === 0) {
+                 error_log("Erreur updateStatus: Requête exécutée mais aucune ligne affectée pour ID: {$id}.");
+                 return false;
+            }
+            
+            return true;
+            
+        } catch (\PDOException $e) { 
+            error_log("Erreur updateStatus PDO DÉTAILLÉE: " . $e->getMessage());
+            return false;
         }
     }
 
+// ... (le reste du fichier)
     /**
-     * Compte le nombre actuel de participants pour un événement.
+     * Supprime une participation (méthode attendue par le contrôleur).
+     * NOTE: Renommée de deleteById à delete pour correspondre à la convention
+     * si votre contrôleur l'appelle avec `$this->participationModel->delete($id)`.
      */
-    public function countParticipantsByEvent(int $eventId): int {
+    public function delete(int $id): bool {
+        $query = "DELETE FROM {$this->table} WHERE participation_id = :id";
         try {
-            $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM {$this->table} WHERE event_id = :event_id");
-            $stmt->execute([':event_id' => $eventId]);
-            return (int)$stmt->fetchColumn();
-        } catch (PDOException $e) {
-            error_log("Erreur PDO - ParticipationModel::countParticipantsByEvent: " . $e->getMessage());
-            return 0; 
+            $stmt = $this->pdo->prepare($query);
+            return $stmt->execute([':id' => $id]);
+        } catch (\PDOException $e) { 
+            error_log("Erreur delete: " . $e->getMessage());
+            return false;
         }
     }
 
-    // ------------------------------------
-    // --- Récupération et Statistiques ---
-    // ------------------------------------
+
+    // =================================================================================
+    // 2. VÉRIFICATIONS
+    // =================================================================================
+
+    public function userAlreadyParticipated(int $eventId, string $email, ?int $userId = null): bool {
+        $query = "SELECT COUNT(*) FROM {$this->table} 
+                    WHERE event_id = :event_id 
+                    AND status != 'rejected'
+                    AND (email_participant = :email OR user_id = :user_id)";
+
+        try {
+            $stmt = $this->pdo->prepare($query);
+            $stmt->execute([
+                ':event_id' => $eventId,
+                ':email' => $email,
+                // Si $userId est null, PDO le gère comme NULL
+                ':user_id' => $userId 
+            ]);
+            return (bool) $stmt->fetchColumn();
+
+        } catch (\PDOException $e) { 
+            error_log("Erreur de vérification double inscription: " . $e->getMessage());
+            return true; // En cas d'erreur DB, on bloque par sécurité
+        }
+    }
     
-    public function countAllParticipants(): int {
-          try {
-            $stmt = $this->pdo->query("SELECT COUNT(*) FROM {$this->table}");
-            return (int)$stmt->fetchColumn();
-        } catch (PDOException $e) {
-            error_log("Erreur PDO - ParticipationModel::countAllParticipants: " . $e->getMessage());
+    // =================================================================================
+    // 3. COMPTAGE
+    // =================================================================================
+
+    public function countByEventId(int $eventId): int {
+        $query = "SELECT COUNT(*) FROM {$this->table} WHERE event_id = :event_id AND status = 'approved'";
+        try {
+            $stmt = $this->pdo->prepare($query);
+            $stmt->execute([':event_id' => $eventId]);
+            return (int) $stmt->fetchColumn();
+        } catch (\PDOException $e) { 
+            error_log("Erreur countByEventId: " . $e->getMessage());
             return 0;
         }
     }
 
-    public function getRecent(int $limit = 5): array {
+    public function countAllParticipants(): int {
+        $query = "SELECT COUNT(*) FROM {$this->table}"; 
         try {
-            $query = "SELECT p.nom_participant, p.prenom_participant, p.date_inscription, e.nom_event 
-                      FROM {$this->table} p
-                      LEFT JOIN {$this->eventTable} e ON p.event_id = e.event_id
-                      ORDER BY p.date_inscription DESC LIMIT :limit";
-            
-            $stmt = $this->pdo->prepare($query);
-            $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+            return (int) $this->pdo->query($query)->fetchColumn();
+        } catch (\PDOException $e) {
+            error_log("Erreur countAllParticipants: " . $e->getMessage());
+            return 0;
+        }
+    } 
+    
+    public function countPendingParticipations(): int {
+        $query = "SELECT COUNT(*) FROM {$this->table} WHERE status = 'pending'";
+        try {
+            return (int) $this->pdo->query($query)->fetchColumn();
+        } catch (\PDOException $e) { 
+            error_log("Erreur countPendingParticipations: " . $e->getMessage());
+            return 0;
+        }
+    }
+    
+    // =================================================================================
+    // 4. RÉCUPÉRATION (GETTERS)
+    // =================================================================================
+   
+    // Cette fonction est le corps de la récupération filtrée
+    public function getParticipationsByStatus(string $filter = 'all'): array {
+        $filter = trim(strtolower($filter));
+
+        $validFilters = ['all', 'pending', 'approved', 'rejected'];
+        if (!in_array($filter, $validFilters)) {
+            $filter = 'all';
+        }
+
+        $sql = "
+            SELECT 
+                p.*, 
+                e.nom_event, 
+                e.date_event
+            FROM 
+                {$this->table} p
+            LEFT JOIN 
+                {$this->event_table} e ON p.event_id = e.event_id
+        "; 
+
+        $params = [];
+        if ($filter !== 'all') {
+            $sql .= " WHERE p.status = :status";
+            $params[':status'] = $filter;
+        }
+        $sql .= " ORDER BY p.date_inscription DESC";
+
+        try {
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute($params);
+            return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+        } catch (\PDOException $e) { 
+            error_log("DB Error in getParticipationsByStatus: " . $e->getMessage());
+            return [];
+        }
+    }
+
+    // Le contrôleur appelle cette fonction
+    public function getFilteredParticipations(string $filter = 'all'): array {
+        return $this->getParticipationsByStatus($filter);
+    }
+    
+    public function getParticipantsByEventId(int $eventId): array {
+        $sql = "
+            SELECT 
+                participation_id, 
+                nom_participant, 
+                prenom_participant, 
+                email_participant, 
+                telephone_participant, 
+                status 
+            FROM 
+                {$this->table} 
+            WHERE 
+                event_id = :event_id AND status = 'approved' 
+            ORDER BY 
+                nom_participant ASC";
+        try {
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->bindValue(':event_id', $eventId, \PDO::PARAM_INT); 
             $stmt->execute();
-            return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-        } catch (PDOException $e) {
-            error_log("Erreur PDO - ParticipationModel::getRecent: " . $e->getMessage());
+            return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+        } catch (\PDOException $e) { 
+            error_log("DB Error in getParticipantsByEventId: " . $e->getMessage());
             return [];
         }
     }
-    
-    public function getAllSimple(): array {
+
+    public function getRecent(int $limit = 5): array {
+        $query = "SELECT p.*, e.nom_event 
+                    FROM {$this->table} p
+                    LEFT JOIN {$this->event_table} e ON p.event_id = e.event_id 
+                    ORDER BY p.date_inscription DESC
+                    LIMIT :limit";
         try {
-            $query = "SELECT * FROM {$this->table} ORDER BY date_inscription DESC";
-            $stmt = $this->pdo->query($query);
-            return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-        } catch (PDOException $e) {
-            error_log("Erreur PDO - ParticipationModel::getAllSimple: " . $e->getMessage());
+            $stmt = $this->pdo->prepare($query);
+            $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT); 
+            $stmt->execute();
+            return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+        } catch (\PDOException $e) { 
+            error_log("Erreur getRecent (ParticipationModel): " . $e->getMessage());
             return [];
         }
-    }
-    
-    public function countAll(): int { 
-        return $this->countAllParticipants(); 
     }
 }

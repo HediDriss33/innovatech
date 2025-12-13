@@ -1,82 +1,144 @@
 <?php
-global $BASE_URL, $BASE_URL_ROOT;
+// On récupère les variables nécessaires si elles n'existent pas (définies par le contrôleur)
 $title = $title ?? 'Gestion des Participations';
-$total_participations = $total_participations ?? 0;
-$participations_list = $participations_list ?? []; 
-?>
+$participations = $participations ?? []; 
+$filter = $filter ?? 'all'; 
+$pending_count = $pending_count ?? 0; 
 
+// --- DÉFINITION DU CHEMIN DES ASSETS ---
+// Variable utilisée pour tous les liens (CSS, images, etc.)
+// Nous la définissons ici puisque cette vue inclut le <head>
+$BASE_PATH_URL = '/innova_tech/'; 
+$ASSETS_URL = $BASE_PATH_URL . 'views/frontend/assets/'; 
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($title) ?> | INNOVA_TECH Admin</title>
+    <title><?= htmlspecialchars($title) ?> | Admin</title>
     
-    <link rel="stylesheet" href="<?= $BASE_URL ?>assets/css/style.css"> 
+    <link rel="stylesheet" href="<?= $ASSETS_URL ?>css/style.css">
     
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <div class="container-fluid">
-        <a href="<?= $BASE_URL_ROOT ?>index.php?entity=dashboard" class="navbar-brand">INNOVA_TECH ADMIN</a>
-        <div class="collapse navbar-collapse">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                <li class="nav-item"><a class="nav-link" href="<?= $BASE_URL_ROOT ?>index.php?entity=dashboard">Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="<?= $BASE_URL_ROOT ?>index.php?entity=event&action=index">Événements</a></li>
-                <li class="nav-item"><a class="nav-link" href="<?= $BASE_URL_ROOT ?>index.php?entity=sponsor&action=index">Sponsors</a></li>
-                <li class="nav-item"><a class="nav-link active" aria-current="page" href="<?= $BASE_URL_ROOT ?>index.php?entity=participation&action=index">Participations</a></li>
+<header class="glass-card">
+    <div class="container">
+        <nav style="display: flex; justify-content: space-between; align-items: center;">
+            <a href="<?= $BASE_PATH_URL ?>index.php?entity=dashboard&action=index" class="logo glow-text" style="font-size: 1.5rem; text-decoration: none;">InnovaTech Admin</a>
+            <ul style="list-style: none; display: flex; gap: 2.5rem; margin: 0; padding: 0;">
+                <li><a href="<?= $BASE_PATH_URL ?>index.php?entity=event&action=index" class="neon-line" style="text-decoration: none;">Événements</a></li>
+                <li><a href="<?= $BASE_PATH_URL ?>index.php?entity=sponsor&action=index" class="neon-line" style="text-decoration: none;">Sponsors</a></li>
+                <li><a href="<?= $BASE_PATH_URL ?>index.php?entity=participation&action=index" class="neon-line" style="text-decoration: none; color: hsl(var(--primary));">Participations</a></li>
+                <li><a href="<?= $BASE_PATH_URL ?>index.php?entity=user&action=logout" class="cta-button-outline" style="text-decoration: none;">Déconnexion</a></li>
             </ul>
-        </div>
+        </nav>
     </div>
-</nav>
-
-    
-<main id="content-wrapper" class="container mt-4">
+</header>
+<main id="content-wrapper" class="container mt-4" style="padding-top: 100px;">
     <h2 class="glow-text mb-4" style="text-align: center;"><?= htmlspecialchars($title) ?></h2>
 
-    <div class="glass-card mb-4" style="text-align: center; padding: 20px;">
-        <p>Total de participations enregistrées : <strong><?= htmlspecialchars($total_participations) ?></strong></p>
+    <?php 
+    // Affichage des messages de session
+    if (isset($_SESSION['success_message'])): ?>
+        <div class="alert alert-success glass-card mb-3"><?= htmlspecialchars($_SESSION['success_message']) ?></div>
+        <?php unset($_SESSION['success_message']); 
+    endif;
+    
+    if (isset($_SESSION['error_message'])): ?>
+        <div class="alert alert-danger glass-card mb-3"><?= htmlspecialchars($_SESSION['error_message']) ?></div>
+        <?php unset($_SESSION['error_message']); 
+    endif;
+    ?>
+    
+    <div class="glass-card mb-4 p-4 d-flex justify-content-between align-items-center">
+        <h3 class="text-neon">Filtrage par Statut</h3>
+        <div class="filter-controls">
+            <a href="index.php?entity=participation&action=index&filter=all" class="cta-button primary-button <?= $filter === 'all' ? 'active-filter' : '' ?>">
+                Toutes (<?= count($participations) ?>)
+            </a>
+            <a href="index.php?entity=participation&action=index&filter=pending" class="cta-button warning-button <?= $filter === 'pending' ? 'active-filter' : '' ?>">
+                En Attente (<?= $pending_count ?>)
+            </a>
+            <a href="index.php?entity=participation&action=index&filter=approved" class="cta-button success-button <?= $filter === 'approved' ? 'active-filter' : '' ?>">
+                Approuvées
+            </a>
+            <a href="index.php?entity=participation&action=index&filter=rejected" class="cta-button danger-button <?= $filter === 'rejected' ? 'active-filter' : '' ?>">
+                Rejetées
+            </a>
+        </div>
     </div>
     
     <hr class="neon-divider">
 
-    <h3 class="glow-text mb-3" style="text-align: center;">Liste Complète des Participants</h3>
-    
-    <?php if (empty($participations_list)): ?>
-        <p class="alert alert-info glass-card">Aucune participation n'est enregistrée.</p>
+    <?php if (empty($participations)): ?>
+        <p class="alert alert-info glass-card">Aucune participation au statut **<?= htmlspecialchars($filter) ?>** n'est disponible.</p>
     <?php else: ?>
-        <table class="data-table glass-card table table-striped table-hover">
+        <table class="data-table glass-card full-width">
             <thead>
                 <tr>
-                    <th>ID Part.</th>
-                    <th>Événement (ID)</th> <th>Nom & Prénom</th>
-                    <th>Email</th>
-                    <th>Téléphone</th>
+                    <th>ID</th>
+                    <th>Participant</th>
+                    <th>Événement</th>
+                    <th>Contact</th>
                     <th>Date Inscription</th>
+                    <th>Statut</th>
                     <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
-                <?php 
-                foreach ($participations_list as $participation): ?>
+                <?php foreach ($participations as $participation): ?>
                     <tr>
                         <td><?= htmlspecialchars($participation['participation_id']) ?></td>
                         <td>
-                            <br>
-                            <?= htmlspecialchars($participation['nom_event'] ?? 'N/A') ?>*
+                            <strong><?= htmlspecialchars($participation['prenom_participant'] . ' ' . $participation['nom_participant']) ?></strong>
                         </td>
-                        <td><?= htmlspecialchars($participation['prenom_participant'] . ' ' . $participation['nom_participant']) ?></td>
-                        <td><?= htmlspecialchars($participation['email_participant']) ?></td>
-                        <td><?= htmlspecialchars($participation['telephone'] ?? 'N/A') ?></td>
+                        <td>
+                            <a href="index.php?entity=event&action=edit&id=<?= htmlspecialchars($participation['event_id']) ?>">
+                                <?= htmlspecialchars($participation['nom_event'] ?? 'N/A') ?>
+                            </a>
+                        </td>
+                        <td><?= htmlspecialchars($participation['email_participant'] ?? 'N/A') ?></td>
                         <td><?= date('d/m/Y H:i', strtotime($participation['date_inscription'])) ?></td>
                         <td>
-                            <a href="<?= $BASE_URL_ROOT ?>index.php?entity=participation&action=delete&id=<?= htmlspecialchars($participation['participation_id']) ?>" 
-                                onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette participation ?');" 
-                                class="btn btn-danger btn-sm">
-                                <i class="fas fa-trash"></i> Supprimer
+                            <?php 
+                                $status_class = match ($participation['status']) {
+                                    'approved' => 'success',
+                                    'pending' => 'warning',
+                                    'rejected' => 'danger',
+                                    default => 'secondary',
+                                };
+                            ?>
+                            <span class="badge badge-<?= $status_class ?>"><?= htmlspecialchars(ucfirst($participation['status'])) ?></span>
+                        </td>
+                        <td class="action-buttons">
+                            
+                            <?php if ($participation['status'] !== 'approved'): ?>
+                                <form action="index.php?entity=participation&action=updateStatus" method="POST" style="display:inline;">
+                                    <input type="hidden" name="participation_id" value="<?= htmlspecialchars($participation['participation_id']) ?>">
+                                    <input type="hidden" name="new_status" value="approved">
+                                    <button type="submit" class="btn btn-sm btn-success" title="Approuver" data-action="approved">
+                                        &#10003;
+                                    </button>
+                                </form>
+                            <?php endif; ?>
+
+                            <?php if ($participation['status'] !== 'rejected'): ?>
+                                <form action="index.php?entity=participation&action=updateStatus" method="POST" style="display:inline;">
+                                    <input type="hidden" name="participation_id" value="<?= htmlspecialchars($participation['participation_id']) ?>">
+                                    <input type="hidden" name="new_status" value="rejected">
+                                    <button type="submit" class="btn btn-sm btn-warning" title="Rejeter" data-action="rejected">
+                                        &#10005;
+                                    </button>
+                                </form>
+                            <?php endif; ?>
+                            
+                            <a href="index.php?entity=participation&action=delete&id=<?= htmlspecialchars($participation['participation_id']) ?>" 
+                               onclick="return confirm('Supprimer définitivement cette participation ?');" 
+                               class="btn btn-sm btn-danger" title="Supprimer">
+                                <i class="fas fa-trash"></i>
                             </a>
                         </td>
                     </tr>
@@ -86,13 +148,6 @@ $participations_list = $participations_list ?? [];
     <?php endif; ?>
 
 </main>
-
-<footer class="footer text-center mt-5 py-3 bg-light">
-    <p>&copy; <?= date('Y') ?> INNOVA_TECH Admin</p>
-</footer>
-
-<script src="<?= $BASE_URL ?>assets/js/script.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>

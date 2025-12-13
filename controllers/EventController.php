@@ -1,36 +1,36 @@
 <?php
 declare(strict_types=1);
+namespace controllers;
+
+use \PDO; 
+use models\EventModel; 
+use models\SponsorModel; 
+use models\ParticipationModel; 
 
 class EventController {
     
-    private PDO $pdo;
+    private \PDO $pdo;
     private EventModel $eventModel;
     private SponsorModel $sponsorModel;
     private ParticipationModel $participationModel; 
     private string $project_root_path; 
-
-    public function __construct(PDO $pdo) {
+    
+    public function __construct(
+        \PDO $pdo, 
+        EventModel $eventModel, 
+        SponsorModel $sponsorModel, 
+        ParticipationModel $participationModel, 
+        string $project_root_path
+    ) {
         if (session_status() == PHP_SESSION_NONE) {
             session_start();
         }
 
         $this->pdo = $pdo;
-        // La racine du projet est un niveau au-dessus du dossier 'controllers'
-        $this->project_root_path = dirname(__DIR__); 
-        
-        // Assurez-vous que les classes existent (même si l'autoloader est généralement la solution préférée)
-        if (!class_exists('EventModel')) { require_once $this->project_root_path . '/models/EventModel.php'; }
-        if (!class_exists('SponsorModel')) { require_once $this->project_root_path . '/models/SponsorModel.php'; }
-        if (!class_exists('ParticipationModel')) { require_once $this->project_root_path . '/models/ParticipationModel.php'; }
-
-        try {
-            $this->eventModel = new EventModel($pdo);
-            $this->sponsorModel = new SponsorModel($pdo);
-            $this->participationModel = new ParticipationModel($pdo);
-        } catch (Error $e) {
-            error_log("Erreur Fatale à l'initialisation du Modèle : " . $e->getMessage());
-            die("Erreur Fatale : Un Modèle n'a pas pu être chargé. Vérifiez l'Autoloader.");
-        }
+        $this->eventModel = $eventModel;
+        $this->sponsorModel = $sponsorModel;
+        $this->participationModel = $participationModel;
+        $this->project_root_path = $project_root_path;
     }
 
     private function generateRedirectUrl(string $entity, string $action = 'index', array $params = []): string {
@@ -41,36 +41,82 @@ class EventController {
         return $url;
     }
 
-    //---------------------------------------------------------
-    // ADMIN (BACKEND) ACTIONS
-    //---------------------------------------------------------
+    public function list(): void {
+        global $BASE_URL_ROOT; 
+        $filters = [
+            'keyword' => trim($_GET['keyword'] ?? ''),
+            'category' => $_GET['category'] ?? '',
+            'price_range' => $_GET['price_range'] ?? '',
+            'date_min' => $_GET['date_min'] ?? '',
+            'date_max' => $_GET['date_max'] ?? '',
+        ];
+            $userId = $_SESSION['user']['id'] ?? null; 
 
+        $events = $this->eventModel->getAllEvents($filters, $userId);
+        $sponsors = $this->sponsorModel->getAllSponsors() ?? [];
+        $available_categories = $this->eventModel->getDistinctCategories() ?? []; 
+
+        $status = $_GET['status'] ?? null;
+        $message = $_GET['message'] ?? null;
+        
+        extract([
+            'events' => $events,
+            'sponsors' => $sponsors,
+            'available_categories' => $available_categories,
+            'status' => $status,
+            'message' => $message,
+            'BASE_URL_ROOT' => $BASE_URL_ROOT,
+            'current_filters' => $filters,
+            'title' => 'Liste des Événements et Participation',
+        ]);
+        
+        $view_path = $this->project_root_path . '/views/frontend/user/participate.php';
+        if (!file_exists($view_path)) {
+            die("ERREUR FATALE: La vue de participation est introuvable. Chemin vérifié: " . $view_path);
+        }
+        require_once $view_path;
+    }
+    
     public function dashboard(): void {
+        // Redirection si l'utilisateur n'est pas admin, à décommenter lorsque la gestion des utilisateurs est finalisée
+        /* if (!isset($_SESSION['is_admin']) || !$_SESSION['is_admin']) {
+            header('Location: index.php?entity=user&action=login');
+            exit;
+        }
+        */
+
         global $BASE_URL, $BASE_URL_ROOT;
+        
         $stats = [
             'total_events' => 0,
             'total_sponsors' => 0,
-            'total_participants' => 0, 
+            'total_participations' => 0, 
+            'pending_registrations' => 0,
         ];
         $recent_events = [];
         $recent_registrations = [];
-        try {
-            $stats['total_events'] = $this->eventModel->countAll();
-            // UTILISATION DE getEventsWithParticipationCount (LIMIT 5) pour l'APERCU du dashboard
-            $recent_events = $this->eventModel->getEventsWithParticipationCount();
-            
-            if (isset($this->participationModel)) {
-                $stats['total_participants'] = $this->participationModel->countAllParticipants();
-                $recent_registrations = $this->participationModel->getRecent(5); 
-            }
-            if (isset($this->sponsorModel)) {
-                $stats['total_sponsors'] = $this->sponsorModel->countAllSponsors();
-            }
-            
-        } catch (PDOException $e) {
-            error_log("Erreur PDO dans le Dashboard Controller: " . $e->getMessage());
-        }
+
         
+        try {
+            // Récupération des stats (Fonctionne déjà)
+            $stats['total_events'] = $this->eventModel->countAllEvents() ?? 0;
+            $stats['total_sponsors'] = $this->sponsorModel->countAllSponsors() ?? 0;
+            $stats['total_participations'] = $this->participationModel->countAllParticipants() ?? 0;
+            $stats['pending_registrations'] = $this->participationModel->countPendingParticipations() ?? 0; 
+            // Récupération des événements récents (Le modèle EventModel::getRecent sera mis à jour pour être moins strict)
+            $recent_events = $this->eventModel->getRecent(5) ?? []; 
+            
+            // Récupération des inscriptions récentes (Le modèle a été corrigé/validé)
+            $recent_registrations = $this->participationModel->getRecent(5) ?? []; 
+            
+        } catch (\PDOException $e) {
+            error_log("Erreur PDO dans EventController::dashboard: " . $e->getMessage());
+            // Ajouter ici une gestion d'erreur utilisateur si nécessaire, mais l'erreur_log suffit pour le débogage
+        }
+
+        $status = $_GET['status'] ?? null;
+        $message = $_GET['message'] ?? null;
+
         extract([
             'stats' => $stats, 
             'recent_events' => $recent_events, 
@@ -78,6 +124,8 @@ class EventController {
             'BASE_URL' => $BASE_URL,
             'BASE_URL_ROOT' => $BASE_URL_ROOT, 
             'title' => 'Tableau de Bord Administrateur',
+            'status' => $status,
+            'message' => $message,
         ]);
 
         $view_path = $this->project_root_path . '/views/backend/admin/dashboard.php';
@@ -88,19 +136,9 @@ class EventController {
         require_once $view_path;
     }
 
-    /**
-     * Affiche la liste de tous les événements (avec capacité et nombre de participants).
-     * CORRECTION: Utilisation de getAllEventsWithParticipationCount().
-     */
     public function index(): void {
-        // Configuration de la BASE_URL, à remplacer par une variable globale si possible
-        $project_base = '/innova_tech/'; 
-        $BASE_URL = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://{$_SERVER['HTTP_HOST']}" . $project_base;
-
-        // --- CORRECTION CLÉ ICI ---
-        // Utilise la nouvelle méthode du Model qui récupère TOUS les événements
+        global $BASE_URL, $BASE_URL_ROOT;
         $events = $this->eventModel->getAllEventsWithParticipationCount(); 
-        
         $status = $_GET['status'] ?? null;
         $message = $_GET['message'] ?? null;
 
@@ -109,6 +147,7 @@ class EventController {
             'status' => $status,
             'message' => $message,
             'BASE_URL' => $BASE_URL,
+            'BASE_URL_ROOT' => $BASE_URL_ROOT, 
             'title' => 'Gestion des Événements'
         ]);
 
@@ -118,32 +157,34 @@ class EventController {
         }
         require_once $view_path;
     }
-    
-    /**
-     * Affiche le formulaire pour créer un nouvel événement.
-     */
+
     public function create(): void {
-        $project_base = '/innova_tech/'; 
-        $BASE_URL = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://{$_SERVER['HTTP_HOST']}" . $project_base;
-        
-        // Initialise un événement vide pour le formulaire de création
-        $event = [
+        global $BASE_URL, $BASE_URL_ROOT;
+
+        $event = $_SESSION['old_post'] ?? [
             'event_id' => null, 
             'nom_event' => '', 
             'description_event' => '', 
-            'date_event' => date('Y-m-d H:i'), // Date/heure par défaut
+            'date_event' => date('Y-m-d H:i'), 
             'lieu' => '', 
-            'image' => '',
-            'max_participants' => 0 // Capacité par défaut à illimitée
+            'image_path' => '', 
+            'max_participants' => 0,
+            'category' => 'Général',
+            'price' => 0.0,
         ];
+        
+        unset($_SESSION['old_post']);
+        $errors = $_SESSION['errors'] ?? [];
+        unset($_SESSION['errors']);
 
         extract([ 
             'event' => $event,
+            'errors' => $errors,
             'BASE_URL' => $BASE_URL,
+            'BASE_URL_ROOT' => $BASE_URL_ROOT,
             'title' => 'Créer un Événement'
         ]);
         
-        // Réutilise la vue 'edit' pour la création
         $view_path = $this->project_root_path . '/views/backend/admin/events/edit.php';
         if (!file_exists($view_path)) {
             die("ERREUR FATALE: La vue de Création (Edit) d'Événement est introuvable. Chemin vérifié: " . $view_path);
@@ -151,15 +192,17 @@ class EventController {
         require_once $view_path;
     }
     
-    /**
-     * Affiche le formulaire pour modifier un événement existant.
-     */
-    public function edit(): void {
-        $project_base = '/innova_tech/'; 
-        $BASE_URL = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://{$_SERVER['HTTP_HOST']}" . $project_base;
 
-        $event = null;
+    public function edit(): void {
+        global $BASE_URL, $BASE_URL_ROOT;
+
         $eventId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+        $event = null;
+        
+        $post_data = $_SESSION['old_post'] ?? null;
+        unset($_SESSION['old_post']);
+        $errors = $_SESSION['errors'] ?? [];
+        unset($_SESSION['errors']);
         
         if ($eventId) {
             $event = $this->eventModel->getById($eventId);
@@ -167,15 +210,19 @@ class EventController {
                 header('Location: ' . $this->generateRedirectUrl('event', 'index', ['status' => 'error', 'message' => 'Événement non trouvé.']));
                 exit;
             }
+            if ($post_data !== null) {
+                $event = array_merge($event, $post_data);
+            }
         } else {
-             // Rediriger vers la création si aucun ID n'est fourni
-             header('Location: ' . $this->generateRedirectUrl('event', 'create'));
-             exit;
+            header('Location: ' . $this->generateRedirectUrl('event', 'create'));
+            exit;
         }
 
         extract([ 
             'event' => $event,
+            'errors' => $errors,
             'BASE_URL' => $BASE_URL,
+            'BASE_URL_ROOT' => $BASE_URL_ROOT,
             'title' => 'Modifier l\'Événement'
         ]);
         
@@ -186,29 +233,25 @@ class EventController {
         require_once $view_path;
     }
     
-    /**
-     * Traite les soumissions de formulaire (création et mise à jour).
-     */
+
     public function save(): void {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             header('Location: ' . $this->generateRedirectUrl('event', 'index'));
             exit;
         }
 
-        // Récupération et nettoyage des données POST
         $data = [
             'event_id' => filter_input(INPUT_POST, 'event_id', FILTER_VALIDATE_INT),
-            'nom_event' => trim(filter_input(INPUT_POST, 'nom_event', FILTER_SANITIZE_FULL_SPECIAL_CHARS)), 
-            'description_event' => trim(filter_input(INPUT_POST, 'description_event', FILTER_SANITIZE_FULL_SPECIAL_CHARS)), 
-            'date_event' => trim(filter_input(INPUT_POST, 'date_event', FILTER_SANITIZE_FULL_SPECIAL_CHARS)),
-            'lieu' => trim(filter_input(INPUT_POST, 'lieu', FILTER_SANITIZE_FULL_SPECIAL_CHARS)),
-            // NOUVEAU : Récupération et validation de la capacité maximale
+            'nom_event' => trim(filter_input(INPUT_POST, 'nom_event', FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?? ''), 
+            'description_event' => trim(filter_input(INPUT_POST, 'description_event', FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?? ''), 
+            'date_event' => trim(filter_input(INPUT_POST, 'date_event', FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?? ''),
+            'lieu' => trim(filter_input(INPUT_POST, 'lieu', FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?? ''),
             'max_participants' => filter_input(INPUT_POST, 'max_participants', FILTER_VALIDATE_INT) ?? 0,
-            // 'image' est laissé de côté ici pour simplification, mais devra être géré via $_FILES
-            'image' => filter_input(INPUT_POST, 'image', FILTER_SANITIZE_URL) ?? null,
+            'image_path' => filter_input(INPUT_POST, 'image_path', FILTER_SANITIZE_URL) ?? null, 
+            'category' => trim(filter_input(INPUT_POST, 'category', FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?? '') ?? 'Général', 
+            'price' => filter_input(INPUT_POST, 'price', FILTER_VALIDATE_FLOAT) ?? 0.0,
         ];
         
-        // --- 1. Validation ---
         $errors = [];
         if (empty($data['nom_event'])) { $errors[] = "Le nom est requis."; }
         if (empty($data['date_event'])) { $errors[] = "La date est requise."; }
@@ -216,7 +259,6 @@ class EventController {
         if ($data['max_participants'] < 0) { $errors[] = "La capacité maximale ne peut pas être négative."; }
 
         if (!empty($errors)) {
-            // Afficher les erreurs (le plus simple est de stocker dans la session pour la redirection)
             $_SESSION['errors'] = $errors;
             $_SESSION['old_post'] = $data;
             
@@ -225,33 +267,26 @@ class EventController {
             if ($data['event_id']) {
                 $params['id'] = $data['event_id'];
             }
-            // Ici, vous devrez rediriger vers la vue create/edit avec les données
+            
             header('Location: ' . $this->generateRedirectUrl('event', $action, $params));
             exit;
         }
 
-        // --- 2. Enregistrement / Mise à jour ---
         $message = '';
         $success = false;
         if (!$data['event_id']) {
-            // Création
+
             $success = $this->eventModel->create($data);
-            $message = $success ? 'Événement créé avec succès, capacité définie sur ' . $data['max_participants'] . '.' : 'Erreur critique lors de la création de l\'événement.';
+            $message = $success ? 'Événement créé avec succès.' : 'Erreur critique lors de la création de l\'événement.';
         } else {
-            // Mise à jour
             $success = $this->eventModel->update($data);
-            $message = $success ? 'Événement mis à jour avec succès, capacité mise à jour sur ' . $data['max_participants'] . '.' : 'Erreur lors de la mise à jour de l\'événement.';
+            $message = $success ? 'Événement mis à jour avec succès.' : 'Erreur lors de la mise à jour de l\'événement.';
         }
-        
-        // --- 3. Redirection finale ---
         $status = $success ? 'success' : 'error';
         header('Location: ' . $this->generateRedirectUrl('event', 'index', ['status' => $status, 'message' => $message]));
         exit;
     }
-    
-    /**
-     * Supprime un événement.
-     */
+
     public function delete(): void {
         $eventId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
@@ -259,8 +294,6 @@ class EventController {
             header('Location: ' . $this->generateRedirectUrl('event', 'index', ['status' => 'error', 'message' => 'ID d\'événement manquant ou invalide.']));
             exit();
         }
-
-        // VRAI : Il faudrait aussi supprimer les participations liées (ON DELETE CASCADE est préférable en DB)
         
         if ($this->eventModel->delete($eventId)) {
             $message = 'Événement supprimé avec succès.';

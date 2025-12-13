@@ -6,25 +6,11 @@ $alert_class = ($status === 'success') ? 'alert-success' : 'alert-danger';
 $BASE_URL_ROOT = $BASE_URL_ROOT ?? '/innova_tech/';
 $BASE_URL_ASSETS = $BASE_URL ?? $BASE_URL_ROOT . 'views/frontend/'; 
 $BASE_URL = $BASE_URL_ASSETS; 
+
 $events = $events ?? []; 
 $eventCount = $eventCount ?? count($events);
 $sponsorCount = $sponsorCount ?? 0;
 $title = $title ?? 'Dashboard Événements | Admin';
-if (empty($events) && (!isset($_GET['entity']) || strtolower($_GET['entity']) !== 'dashboard')) {
-    if (isset($_GET['entity']) && strtolower($_GET['entity']) === 'event' && strtolower($_GET['action']) === 'index') {
-        $events = [
-            [
-                'event_id' => 999,
-                'nom_event' => 'Événement Simulé',
-                'date_event' => '2025-12-31',
-                'lieu' => 'Data Center',
-                'image' => 'views/frontend/assets/img/default.png', 
-                'sponsor_count' => 3,
-            ],
-        ];
-        $eventCount = count($events);
-    }
-}
 ?>
 
 <!DOCTYPE html>

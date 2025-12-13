@@ -13,7 +13,6 @@ $message = $message ?? $_GET['message'] ?? null;
 $BASE_URL_ROOT = $BASE_URL_ROOT ?? '/innova_tech/'; 
 $BASE_URL = $BASE_URL_ROOT . 'views/frontend/'; 
 
-// Détermine la couleur d'alerte directement en PHP
 $alert_color = ($status === 'success') ? 'hsl(var(--primary))' : 'hsl(var(--destructive))';
 $sponsors_to_display = !empty($sponsors) ? $sponsors : $all_sponsors;
 ?>
@@ -36,7 +35,6 @@ $sponsors_to_display = !empty($sponsors) ? $sponsors : $all_sponsors;
             flex-grow: 1; 
         }
         .text-muted-warning {
-             /* Ajout d'un style pour la clarté */
             color: hsl(var(--foreground-muted)); 
         }
         .data-table th, .data-table td {
@@ -145,7 +143,7 @@ $sponsors_to_display = !empty($sponsors) ? $sponsors : $all_sponsors;
             <?php endif; ?>
         </div>
 
-    <?php else: /* LISTE DES SPONSORS (action=index) */ ?>
+    <?php else: ?>
         <?php if (empty($sponsors_to_display)): ?>
             <div class="glass-card" style="padding: 1.5rem; text-align: center; border: 1px solid hsl(var(--border));">
                 <p class="text-neon">Aucun sponsor enregistré.</p>
@@ -170,9 +168,7 @@ $sponsors_to_display = !empty($sponsors) ? $sponsors : $all_sponsors;
                             <td><?= htmlspecialchars(number_format($sponsor['montant_sponsor'] ?? 0, 2, ',', ' ')) ?></td>
                             
                             <?php 
-                                $site_web_url = htmlspecialchars($sponsor['site_web'] ?? '#'); 
-                                // Enlever http(s):// pour un affichage plus propre dans le tableau
-                                $display_url = str_replace(['http://', 'https://'], '', $site_web_url);
+                                $site_web_url = htmlspecialchars($sponsor['site_web'] ?? '#');                                 $display_url = str_replace(['http://', 'https://'], '', $site_web_url);
                                 $display_url = rtrim($display_url, '/');
                             ?>
                             <td>

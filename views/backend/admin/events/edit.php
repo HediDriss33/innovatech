@@ -12,18 +12,15 @@ if ($is_editing) {
 $errors = $_SESSION['errors'] ?? [];
 $old_post = $_SESSION['old_post'] ?? [];
 
-// Nettoyer les sessions APRES les avoir utilisées
 if (!empty($_SESSION['errors'])) unset($_SESSION['errors']);
 if (!empty($_SESSION['old_post'])) unset($_SESSION['old_post']);
 
-// Fonction utilitaire pour récupérer la valeur, en privilégiant old_post, puis l'événement existant, puis la valeur par défaut
 $getValue = function($key, $default = '') use ($event, $old_post, $is_editing) {
     if (isset($old_post[$key])) {
         return htmlspecialchars($old_post[$key]);
     }
     if ($is_editing && isset($event[$key])) {
-        // Pour les champs numériques, assurez-vous de la cohérence de la clé (nom_event vs nom)
-        // Ici on suppose que le Modèle renvoie 'max_participants' et la soumission POST aussi
+
         return htmlspecialchars((string)($event[$key]));
     }
     return htmlspecialchars((string)$default);

@@ -1,20 +1,17 @@
 <?php
 global $BASE_URL_ROOT;
 
-// Récupération des données passées par le contrôleur
 $sponsor = $sponsor ?? null; 
 $is_editing = !empty($sponsor['sponsor_id']);
 $title = $is_editing ? "Éditer le Sponsor : " . htmlspecialchars($sponsor['nom_sponsor'] ?? 'N/A') : "Créer un Nouveau Sponsor ➕";
 $action_url = $BASE_URL_ROOT . 'index.php?entity=sponsor&action=save';
 $BASE_URL_ROOT = $BASE_URL_ROOT ?? '/innova_tech/'; 
 
-// Récupération et nettoyage des erreurs/anciens posts de la session
 $errors = $_SESSION['errors'] ?? [];
 $old_post = $_SESSION['old_post'] ?? [];
 if (!empty($_SESSION['errors'])) unset($_SESSION['errors']);
 if (!empty($_SESSION['old_post'])) unset($_SESSION['old_post']);
 
-// Fonction utilitaire pour pré-remplir les champs
 $getValue = function($key, $default = '') use ($sponsor, $old_post, $is_editing) {
     if (isset($old_post[$key])) {
         return htmlspecialchars($old_post[$key]);

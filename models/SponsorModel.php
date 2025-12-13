@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
-
+namespace models;
+use \PDO;
 class SponsorModel {
     
     private PDO $pdo;
@@ -56,7 +57,6 @@ class SponsorModel {
     
     public function delete(int $id): bool {
         try {
-            // Suppression des associations liées avant de supprimer le sponsor
             $this->pdo->beginTransaction();
             $stmt_join = $this->pdo->prepare("DELETE FROM {$this->joinTable} WHERE sponsor_id = :id");
             $stmt_join->execute([':id' => $id]);
@@ -71,10 +71,6 @@ class SponsorModel {
             return false;
         }
     }
-
-    // ------------------------------------
-    // --- Récupération des données ---
-    // ------------------------------------
     
     public function getAll(): array {
         try {
@@ -86,7 +82,14 @@ class SponsorModel {
             return [];
         }
     }
-    
+    /**
+     * Alias de getAll() pour la compatibilité avec EventController.
+     * @return array Tableau de tous les sponsors.
+     */
+    public function getAllSponsors(): array
+    {
+        return $this->getAll();
+    }
     public function getById(int $id): ?array {
         try {
             $stmt = $this->pdo->prepare("SELECT * FROM {$this->table} WHERE sponsor_id = :id");
@@ -97,11 +100,6 @@ class SponsorModel {
             return null;
         }
     }
-    
-    // ------------------------------------
-    // --- Logique d'Association (Pivot) ---
-    // ------------------------------------
-    
     /**
      * Récupère les IDs des sponsors associés à un événement.
      * @param int $eventId L'ID de l'événement.
@@ -138,15 +136,11 @@ class SponsorModel {
     
         try {
             $this->pdo->beginTransaction();
-    
-            // 1. Suppression des anciennes associations
             $this->clearAssociationsByEvent($eventId);
-    
-            // 2. Insertion des nouvelles associations
             if (!empty($newSponsorIds)) {
     
                 $sql = "INSERT INTO {$this->joinTable} (event_id, sponsor_id) 
-                        VALUES (:event_id, :sponsor_id)";
+                         VALUES (:event_id, :sponsor_id)";
                 $stmt = $this->pdo->prepare($sql);
     
                 foreach ($newSponsorIds as $sponsorId) {
@@ -170,10 +164,6 @@ class SponsorModel {
             return false;
         }
     }
-    
-    /**
-     * Supprime toutes les associations sponsor-événement pour un événement donné.
-     */
     public function clearAssociationsByEvent(int $eventId): bool {
         try {
             $sql = "DELETE FROM {$this->joinTable} WHERE event_id = :event_id";
@@ -184,14 +174,10 @@ class SponsorModel {
             return false;
         }
     }
-    
-    /**
-     * Associe un sponsor spécifique à un événement spécifique (méthode de base).
-     */
     public function associateEvent(int $sponsorId, int $eventId): bool {
         try {
             $sql = "INSERT INTO {$this->joinTable} (sponsor_id, event_id) 
-                     VALUES (:sponsor_id, :event_id)";
+                      VALUES (:sponsor_id, :event_id)";
             $stmt = $this->pdo->prepare($sql);
             
             return $stmt->execute([
@@ -200,16 +186,10 @@ class SponsorModel {
             ]);
             
         } catch (PDOException $e) {
-            // Lancer une exception plus descriptive si nécessaire, ou retourner false
             error_log("Erreur PDO - SponsorModel::associateEvent: " . $e->getMessage());
             return false;
         }
     }
-
-    // ------------------------------------
-    // --- Compteurs et Vérifications ---
-    // ------------------------------------
-
     public function countAll(): int {
         try {
             $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM {$this->table}");
@@ -220,10 +200,6 @@ class SponsorModel {
             return 0;
         }
     }
-    
-    /**
-     * Alias de countAll() pour la compatibilité avec d'autres contrôleurs.
-     */
     public function countAllSponsors(): int {
         return $this->countAll();
     }
