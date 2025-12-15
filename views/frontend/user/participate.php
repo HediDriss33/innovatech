@@ -223,7 +223,7 @@ $events = $events ?? [];
                     </div>
 
                     <div class="form-group">
-                        <label for="email">Email <span class="text-warning"></span></label>
+                        <label for="email">Email : <span class="text-warning"></span></label>
                         <input type="email" class="form-control" id="email" name="email" required 
                             value="<?= htmlspecialchars($old_post['email'] ?? '') ?>">
                         <div style="color: #FF4136; font-size: 0.9em;" class="error-feedback" id="email-error">
