@@ -90,7 +90,7 @@ class PostManager {
             LEFT JOIN users u ON r.reporter_id = u.id 
             ORDER BY r.reported_at DESC";
             
-    // Assurez-vous que l'objet PDO est bien $this->pdo ou $this->db selon votre classe
+    
     return $this->pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
 }
 
