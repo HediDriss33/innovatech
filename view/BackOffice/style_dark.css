@@ -1,0 +1,195 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
+
+/* =============================================
+   VARIABLES GLOBALES FUTURISTES
+   ============================================= */
+:root {
+  --background1: hsl(218 55% 7%);
+  --background2: hsl(220 60% 5%);
+  --glow1: hsl(157 100% 40% / .45);
+  --primary: hsl(157 100% 50%);
+  --primary-dark: hsl(157 100% 35%);
+  --foreground: hsl(0 0% 95%);
+  --card-border: hsl(157 100% 45% / .25);
+  --radius: 1rem;
+  --radius-lg: 1.5rem;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+/* ==========================
+   FIX BLUR 100%
+   ========================== */
+body {
+  font-family: Inter, sans-serif;
+  color: var(--foreground);
+
+  /* 🔥 FIX : background simple, pas de blur visuel */
+  background: linear-gradient(135deg, var(--background1), var(--background2));
+  background-attachment: fixed;
+}
+
+/* =============================================
+   HEADER (OPAQUE FIX – ZERO BLUR)
+   ============================================= */
+.header {
+  position: fixed;
+  width: 100%;
+  top: 0;
+  padding: 1rem 0;
+  background: rgb(10, 15, 25); /* opaque */
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+
+.nav-container {
+  max-width:1200px;
+  margin:auto;
+  padding:0 3rem;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.logo {
+  font-family: Montserrat;
+  font-size:1.7rem;
+  font-weight:800;
+  color: var(--primary);
+  text-decoration:none;
+}
+
+nav a {
+  margin-left:2rem;
+  color: var(--foreground);
+  text-decoration:none;
+  font-weight:600;
+  transition:.3s;
+}
+nav a:hover { color: var(--primary); }
+
+.neon-line { position:relative; }
+.neon-line::after {
+  content:"";
+  position:absolute;
+  left:0; bottom:-3px;
+  width:0%; height:2px;
+  background:var(--primary);
+  transition:.3s;
+}
+.neon-line:hover::after { width:100%; }
+
+/* =============================================
+   QUIZ PAGE (quiz.php)
+   ============================================= */
+.odd-buttons {
+  margin-top:160px;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:1.3rem;
+}
+
+.odd-btn {
+  padding:1rem 1.5rem;
+  background:var(--primary);
+  color:black;
+  font-weight:700;
+  text-decoration:none;
+  border-radius:var(--radius-lg);
+  box-shadow:0 0 20px var(--glow1);
+  transition:.3s;
+}
+.odd-btn:hover { transform:translateY(-4px); background:var(--primary-dark); }
+
+.question-card {
+  max-width:800px;
+  margin:150px auto 0;
+  padding:2.2rem;
+  border-radius:var(--radius-lg);
+  background:rgba(20,25,35,0.55);
+  box-shadow:0 0 30px var(--glow1);
+  border:1px solid var(--card-border);
+}
+
+.question-card h2 {
+  font-size:1.8rem;
+  margin-bottom:1.4rem;
+  text-shadow:0 0 12px var(--glow1);
+}
+
+.answer-option {
+  background:rgba(55,65,85,.75);
+  padding:15px;
+  border-radius:var(--radius);
+  margin-top:1rem;
+  cursor:pointer;
+  border:2px solid transparent;
+  transition:.25s;
+}
+.answer-option:hover {
+  transform:translateX(5px);
+  box-shadow:0 0 15px var(--glow1);
+}
+.answer-option.selected {
+  background:hsl(157 100% 35% / .75);
+  border-color:var(--primary);
+  box-shadow:0 0 30px var(--glow1);
+}
+
+.next-btn {
+  margin-top:2rem;
+  padding:1rem 2rem;
+  border-radius:var(--radius);
+  background:var(--primary);
+  color:black;
+  font-weight:700;
+  border:none;
+  cursor:pointer;
+  transition:.3s;
+}
+.next-btn:hover {
+  background:var(--primary-dark);
+  transform:translateY(-3px);
+}
+
+/* =============================================
+   END SCREEN
+   ============================================= */
+.end-screen {
+  max-width:600px;
+  margin:160px auto;
+  padding:3rem;
+  border-radius:var(--radius-lg);
+  text-align:center;
+  background:rgba(20,25,35,0.55);
+  border:1px solid var(--card-border);
+  box-shadow:0 0 35px var(--glow1);
+}
+
+.end-title {
+  font-size:2.4rem;
+  margin-bottom:1rem;
+}
+
+.end-score { font-size:1.4rem; margin-top:1rem; color:#ddd; }
+
+.end-buttons {
+  margin-top:2.5rem;
+  display:flex;
+  justify-content:center;
+  gap:1.3rem;
+}
+
+.end-btn {
+  padding:.9rem 1.7rem;
+  background:var(--primary);
+  color:black;
+  font-weight:700;
+  border-radius:var(--radius);
+  text-decoration:none;
+  transition:.25s;
+  box-shadow:0 0 20px var(--glow1);
+}
+.end-btn:hover {
+  background:var(--primary-dark);
+  transform:translateY(-3px);
+}
