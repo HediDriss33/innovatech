@@ -150,6 +150,7 @@
                         ?>
                     </div>
                     
+                    
                     <div class="comment-edit-form" style="display: none; margin-top: 10px;">
                         <textarea class="edit-textarea" rows="3"><?php echo htmlspecialchars($comment['content']); ?></textarea>
                         <button class="save-comment-btn cta-button" style="margin-top: 5px; font-size: 0.8rem; padding: 5px 10px;">Enregistrer</button>

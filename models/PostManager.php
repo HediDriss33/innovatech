@@ -132,6 +132,8 @@ class PostManager {
             $sql = "UPDATE posts SET likes_count = likes_count - 1 WHERE id = :id AND likes_count > 0";
         }
         
+        
+        
         $stmt = $this->pdo->prepare($sql);
         return $stmt->execute([':id' => $postId]);
     }

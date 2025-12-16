@@ -5,6 +5,8 @@ class Database {
     private $username = 'root';
     private $password = ''; 
 
+    
+    
     public function getConnection() {
         try {
             $pdo = new PDO("mysql:host=$this->host;dbname=$this->dbname;charset=utf8mb4", $this->username, $this->password);

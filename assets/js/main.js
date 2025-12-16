@@ -87,6 +87,9 @@ document.addEventListener('DOMContentLoaded', () => {
             formData.append('content', newContent);
             
             
+            
+            
+            
             target.disabled = true;
 
             fetch(`index.php?action=updateComment&id=${commentId}`, {

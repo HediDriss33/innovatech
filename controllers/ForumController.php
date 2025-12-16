@@ -11,6 +11,8 @@ class ForumController {
         $this->manager = new PostManager();
     }
     
+    
+    
     public function index() {
        
         $posts = $this->manager->getAllPosts();

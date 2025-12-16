@@ -14,6 +14,8 @@ class Utility {
     ];
 
   
+    
+    
     public static function censurerMots($texte) {
         $remplacement = [];
         

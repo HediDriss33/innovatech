@@ -3,6 +3,8 @@ document.addEventListener("DOMContentLoaded", function() {
     
     const postForm = document.getElementById('createPostForm');
     
+    
+    
     if(postForm) {
         postForm.addEventListener('submit', function(e) {
             let isValid = true;

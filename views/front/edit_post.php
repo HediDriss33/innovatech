@@ -15,6 +15,8 @@
         </nav>
     </header>
 
+    
+    
     <main class="container" style="margin-top: 50px;">
         <h1 class="glow-text">Éditer le Post: "<?php echo htmlspecialchars($post['title']); ?>"</h1>
         

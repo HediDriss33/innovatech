@@ -15,6 +15,8 @@ class AdminController {
         require 'views/back/dashboard.php';
     }
 
+    
+    
     public function deletePost($id) {
         if ($_SESSION['role'] === 'admin') {
             $manager = new PostManager();

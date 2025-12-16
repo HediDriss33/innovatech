@@ -21,6 +21,7 @@
         </nav>
     </header>
 
+    
     <main class="container">
         <section class="hero">
             <h1 class="glow-text">Bienvenue sur InnovaTech</h1>
