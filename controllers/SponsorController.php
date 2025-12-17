@@ -2,28 +2,47 @@
 declare(strict_types=1);
 use models\SponsorModel;
 use models\EventModel;
-use models\ParticipationModel; 
+use models\ParticipationModel;
+use models\Utilisateur; 
 class SponsorController {
     
     private \PDO $db; 
     private SponsorModel $sponsorModel;
     private EventModel $eventModel;
+    private Utilisateur $utilisateurModel;
     private string $project_root_path;
 
     public function __construct(
         \PDO $db,
         EventModel $eventModel, 
         SponsorModel $sponsorModel, 
-        ParticipationModel $participationModel, 
+        ParticipationModel $participationModel,
         string $project_root_path 
     ) {
         $this->db = $db;
         $this->sponsorModel = $sponsorModel;
         $this->eventModel = $eventModel;
+        $this->utilisateurModel = $utilisateurModel;
         $this->project_root_path = $project_root_path;
         
     }
+    private function checkAdminAccess(): void {
+        global $BASE_URL_ROOT;
+        if (!isset($_SESSION['id'])) {
+            // Pas connecté -> redirection vers la connexion
+            header('Location: ' . $BASE_URL_ROOT . 'index.php?entity=user&action=login&error=' . urlencode('Accès refusé. Veuillez vous connecter.'));
+            exit;
+        }
+        
+        // Vérification du rôle Administrateur (basé sur la session après connexion)
+        if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
+            // Pas Administrateur -> redirection vers la page d'accueil utilisateur
+            header('Location: ' . $BASE_URL_ROOT . 'index.php?entity=event&action=list&error=' . urlencode('Accès non autorisé. Vous n\'avez pas les droits d\'administration.'));
+            exit;
+        }
+    }
     public function adminIndex(): void {
+        $this->checkAdminAccess();
         $sponsors = $this->sponsorModel->getAll();
         $title = "Liste des Sponsors";
         $view_path = $this->project_root_path . '/views/backend/admin/sponsors/index.php';
@@ -40,6 +59,7 @@ class SponsorController {
     }
 
     public function edit(): void {
+        $this->checkAdminAccess();
         global $BASE_URL;
         
         $sponsor = null;
@@ -71,6 +91,7 @@ class SponsorController {
     }
 
     public function save(): void {
+        $this->checkAdminAccess();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirectWithStatus(false, 'Méthode non autorisée.', 'sponsor', 'adminIndex');
             return;
@@ -118,6 +139,7 @@ class SponsorController {
         $this->redirectWithStatus($success, $message, 'sponsor', 'adminIndex'); 
     }
     public function delete(): void {
+        $this->checkAdminAccess();
         $sponsorId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
         
         if (!$sponsorId) {
@@ -132,6 +154,7 @@ class SponsorController {
         $this->redirectWithStatus($success, $message, 'sponsor', 'adminIndex'); 
     }
     public function association(): void {
+        $this->checkAdminAccess();
         $title = "Gestion des Associations Sponsors/Événements";
         $events = $this->eventModel->getAll(); 
         $all_sponsors = $this->sponsorModel->getAll(); 

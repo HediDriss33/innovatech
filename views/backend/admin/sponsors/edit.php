@@ -31,7 +31,7 @@ $getValue = function($key, $default = '') use ($sponsor, $old_post, $is_editing)
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= $title ?> | INNOVA_TECH</title>
-    <link rel="stylesheet" href="<?= $BASE_URL_ROOT ?>views/frontend/assets/css/style.css"> 
+    <link rel="stylesheet" href="<?= $BASE_URL_ROOT ?>assets/css/style.css"> 
     
     <style>
         body {

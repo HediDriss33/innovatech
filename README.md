@@ -1,2 +1,0 @@
-# innovatech
-Website Gamin project

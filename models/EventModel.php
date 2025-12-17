@@ -100,6 +100,26 @@ class EventModel {
             return [];
         }
     }
+ /* @param int $eventId
+ * @return int|null La capacité maximale ou null si l'événement n'existe pas.
+ *///
+public function getCapacity(int $eventId): ?int {
+    $sql = "SELECT capacite_max FROM evenements WHERE id = :id";
+    try {
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindParam(':id', $eventId, PDO::PARAM_INT);
+        $stmt->execute();
+        
+        $result = $stmt->fetchColumn();
+        
+        // Retourne l'entier s'il existe, sinon null
+        return $result !== false ? (int)$result : null; 
+        
+    } catch (\PDOException $e) {
+        error_log("Erreur de base de données (getCapacity) : " . $e->getMessage());
+        return null;
+    }
+}
     public function getAllEventsWithParticipationCount(int $limit = 0): array {
         
         $limitSql = ($limit > 0) ? "LIMIT :limit" : "";

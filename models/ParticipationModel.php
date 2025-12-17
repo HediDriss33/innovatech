@@ -82,7 +82,7 @@ class ParticipationModel {
             return false;
         }
     }
-    public function userAlreadyParticipated(int $eventId, string $email, ?int $userId = null): bool {
+    public function userAlreadyParticipated(int $eventId, ?string $email, ?int $userId = null): bool {
         $query = "SELECT COUNT(*) FROM {$this->table} 
                     WHERE event_id = :event_id 
                     AND status != 'rejected'

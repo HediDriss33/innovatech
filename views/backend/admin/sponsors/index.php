@@ -23,7 +23,7 @@ $sponsors_to_display = !empty($sponsors) ? $sponsors : $all_sponsors;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($title) ?> | INNOVA_TECH Admin</title>
-    <link rel="stylesheet" href="<?= $BASE_URL_ROOT ?>views/frontend/assets/css/style.css"> 
+    <link rel="stylesheet" href="<?= $BASE_URL_ROOT ?>assets/css/style.css"> 
     
     <style>
         body {

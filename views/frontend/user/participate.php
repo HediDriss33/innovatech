@@ -16,13 +16,12 @@ $events = $events ?? [];
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>InnovaTech - Participation</title>
-    
-    <link rel="stylesheet" href="<?= $BASE_URL ?>assets/css/style.css"> 
+    <link rel="stylesheet" href="<?= $BASE_URL ?>/innova_tech/views/frontend/assets/css/style.css"> 
 </head>
 <body>
     <header>
         <div class="navbar">
-            <a href="<?= $BASE_URL_ROOT ?>index.php?entity=event&action=LIST" class="logo glow-text">InnovaTech</a>
+            <a href="<?= $BASE_URL_ROOT ?>/innova_tech/views/frontend/index.php" class="logo glow-text">InnovaTech</a>
         </div>
     </header>
 
@@ -68,7 +67,7 @@ $events = $events ?? [];
                         $button_disabled = $is_full || $user_registered;
                         
                         $image_file = htmlspecialchars($event['image_path'] ?? 'default.png'); 
-                        $image_path = $BASE_URL . "assets/images/" . $image_file; 
+                        $image_path = $BASE_URL . "views/frontend/assets/images/" . $image_file; 
                         
                         $event_lieu = htmlspecialchars($event['lieu'] ?? 'Adresse non spécifiée');
                         $event_id_map = htmlspecialchars($event['event_id']); 
@@ -145,15 +144,6 @@ $events = $events ?? [];
                                     >
                                 <?php endif; ?>
 
-                                <?php if (!empty($sponsor['logo_file'])): ?>
-                                    <?php $logo_src = $BASE_URL . "assets/images/" . htmlspecialchars($sponsor['logo_file']); ?>
-                                    <img 
-                                        src="<?= $logo_src ?>" 
-                                        alt="<?= htmlspecialchars($sponsor['nom_sponsor']) ?> Logo" 
-                                        style="max-width: 100%; max-height: 50px; margin-bottom: 10px;"
-                                    >
-                                <?php endif; ?>
-
                                 <h4><?= htmlspecialchars($sponsor['nom_sponsor']) ?></h4>
 
                                 <?php if (!empty($sponsor['site_web'])): ?>
@@ -208,14 +198,14 @@ $events = $events ?? [];
                     <div class="form-row">
                         <div class="form-group">
                             <label for="nom">Nom <span class="text-warning"></span></label>
-                            <input type="text" class="form-control" id="nom" name="nom" required 
+                            <input type="text" class="form-control" id="nom" name="nom"  
                                 value="<?= htmlspecialchars($old_post['nom'] ?? '') ?>">
                             <div style="color: #FF4136; font-size: 0.9em;" class="error-feedback" id="nom-error">
                                 </div>
                         </div>
                         <div class="form-group">
                             <label for="prenom">Prénom <span class="text-warning"></span></label>
-                            <input type="text" class="form-control" id="prenom" name="prenom" required 
+                            <input type="text" class="form-control" id="prenom" name="prenom"  
                                 value="<?= htmlspecialchars($old_post['prenom'] ?? '') ?>">
                             <div style="color: #FF4136; font-size: 0.9em;" class="error-feedback" id="prenom-error">
                                 </div>
@@ -224,7 +214,7 @@ $events = $events ?? [];
 
                     <div class="form-group">
                         <label for="email">Email : <span class="text-warning"></span></label>
-                        <input type="email" class="form-control" id="email" name="email" required 
+                        <input type="email" class="form-control" id="email" name="email"  
                             value="<?= htmlspecialchars($old_post['email'] ?? '') ?>">
                         <div style="color: #FF4136; font-size: 0.9em;" class="error-feedback" id="email-error">
                             </div>

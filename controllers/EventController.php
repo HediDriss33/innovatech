@@ -15,22 +15,16 @@ class EventController {
     private ParticipationModel $participationModel; 
     private string $project_root_path; 
     
-    public function __construct(
-        \PDO $pdo, 
-        EventModel $eventModel, 
-        SponsorModel $sponsorModel, 
-        ParticipationModel $participationModel, 
-        string $project_root_path
-    ) {
-        if (session_status() == PHP_SESSION_NONE) {
+    public function __construct(PDO $pdo, string $project_root_path) {
+        if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
 
         $this->pdo = $pdo;
-        $this->eventModel = $eventModel;
-        $this->sponsorModel = $sponsorModel;
-        $this->participationModel = $participationModel;
         $this->project_root_path = $project_root_path;
+        $this->eventModel = new \models\EventModel($pdo);
+        $this->sponsorModel = new \models\SponsorModel($pdo);
+        $this->participationModel = new \models\ParticipationModel($pdo);
     }
 
     private function generateRedirectUrl(string $entity, string $action = 'index', array $params = []): string {
@@ -50,14 +44,18 @@ class EventController {
             'date_min' => $_GET['date_min'] ?? '',
             'date_max' => $_GET['date_max'] ?? '',
         ];
-        $userId = $_SESSION['user']['id'] ?? null; 
-        $events = $this->eventModel->getAllEvents($filters, $userId);
+        $userId = $_SESSION['id'] ?? null; 
+        
+        $events = $this->eventModel->getAllEvents($filters)?: [];
         $sponsors = $this->sponsorModel->getAllSponsors() ?? [];
         $available_categories = $this->eventModel->getDistinctCategories() ?? []; 
         foreach ($events as &$event) { 
             $eventId = (int)($event['event_id'] ?? 0);
             $capacity = (int)($event['max_participants'] ?? 0); 
+            $approvedParticipants = $this->participationModel->countApprovedByEventId($eventId);
             $approvedParticipants = $this->participationModel->countApprovedByEventId($eventId); 
+            $event['places_restantes'] = ($capacity > 0) ? max(0, $capacity - $approvedParticipants) : -1;
+            $event['participants_approuves'] = $approvedParticipants; 
             if ($capacity > 0) {
                 $placesRestantes = max(0, $capacity - $approvedParticipants); 
             } else {
@@ -67,8 +65,23 @@ class EventController {
             $event['participants_approuves'] = $approvedParticipants;
         }
         unset($event); 
+
+        // 5. Variables pour la vue
+        $ROOT_PATH_INCLUDE = $this->project_root_path; 
         $status = $_GET['status'] ?? null;
         $message = $_GET['message'] ?? null;
+        $title = 'Liste des Événements et Participation';
+
+        // 6. Gestion du chemin de la vue
+        $view_path = $this->project_root_path 
+            . DIRECTORY_SEPARATOR . 'views' 
+            . DIRECTORY_SEPARATOR . 'frontend' 
+            . DIRECTORY_SEPARATOR . 'user' 
+            . DIRECTORY_SEPARATOR . 'participate.php';
+
+        if (!file_exists($view_path)) {
+            throw new \Exception("La vue est introuvable au chemin : " . $view_path);
+        }
         
         extract([
             'events' => $events, 
@@ -83,8 +96,9 @@ class EventController {
         
         $view_path = $this->project_root_path . '/views/frontend/user/participate.php';
         if (!file_exists($view_path)) {
-            die("ERREUR FATALE: La vue de participation est introuvable. Chemin vérifié: " . $view_path);
+            die("ERREUR FATALE: La vue de participation est introuvable. Chemin: " . $view_path);
         }
+
         require_once $view_path;
     }
     public function dashboard(): void {
@@ -135,6 +149,7 @@ class EventController {
 
     public function index(): void {
         global $BASE_URL, $BASE_URL_ROOT;
+        $ROOT_PATH_INCLUDE = $this->project_root_path;
         $events = $this->eventModel->getAllEventsWithParticipationCount(); 
         $status = $_GET['status'] ?? null;
         $message = $_GET['message'] ?? null;
@@ -148,11 +163,13 @@ class EventController {
             'title' => 'Gestion des Événements'
         ]);
 
-        $view_path = $this->project_root_path . '/views/backend/admin/events/index.php';
-        if (!file_exists($view_path)) {
-            die("ERREUR FATALE: La vue Index Événements est introuvable. Chemin vérifié: " . $view_path);
+        $view_path = $this->project_root_path . DIRECTORY_SEPARATOR . 'views' . DIRECTORY_SEPARATOR . 'backend' . DIRECTORY_SEPARATOR . 'admin' . DIRECTORY_SEPARATOR . 'events' . DIRECTORY_SEPARATOR . 'index.php';        if (!file_exists($view_path)) {
+            if (file_exists($view_path)) {
+                require_once $view_path;
+            } else {
+                die("La vue Admin Events est introuvable.");
+            }
         }
-        require_once $view_path;
     }
 
     public function create(): void {

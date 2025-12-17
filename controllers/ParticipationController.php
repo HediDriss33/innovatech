@@ -6,6 +6,7 @@ use \PDO;
 use \models\ParticipationModel; 
 use \models\EventModel; 
 use \models\SponsorModel; 
+use \models\Utilisateur;
 
 class ParticipationController {
     
@@ -29,6 +30,7 @@ class ParticipationController {
         $this->eventModel = $eventModel; 
         $this->sponsorModel = $sponsorModel;
         $this->participationModel = $participationModel;
+        $this->utilisateurModel = $utilisateurModel;
         $this->project_root_path = $project_root_path;
     }
 
@@ -54,7 +56,7 @@ public function create(): void {
         exit;
     }
     $maxCapacity = $this->eventModel->getCapacity($eventId);
-    $currentParticipants = $this->participationModel->countByEventId($eventId); 
+    $currentParticipants = $this->participationModel->countApprovedByEventId($eventId); 
     
     if ($maxCapacity !== null && $maxCapacity > 0 && $currentParticipants >= $maxCapacity) {
         header('Location: ' . $this->generateRedirectUrl('event', 'show', [
@@ -72,6 +74,14 @@ public function create(): void {
         'telephone' => filter_input(INPUT_POST, 'telephone', FILTER_SANITIZE_STRING),
         'user_id' => $_SESSION['user_id'] ?? null, 
     ];
+    if ($data['user_id'] === null && $data['email'] === null) {
+        header('Location: ' . $this->generateRedirectUrl('event', 'show', [
+            'id' => $eventId,
+            'status' => 'error',
+            'message' => urlencode("L'adresse e-mail est requise pour les utilisateurs non connectés.")
+        ]));
+        exit;
+    }
     if ($this->participationModel->userAlreadyParticipated($eventId, $data['email'], $data['user_id'])) {
          header('Location: ' . $this->generateRedirectUrl('event', 'show', [
             'id' => $eventId,
@@ -96,13 +106,20 @@ public function create(): void {
     ]));
     exit;
 }
-    private function checkAdminAccess(): void {
-        if (!isset($_SESSION['is_admin']) || !$_SESSION['is_admin']) {
-            header('Location: ' . $this->generateRedirectUrl('user', 'login', ['redirect' => 'participation']));
-            exit;
-        }
+private function checkAdminAccess(): void {
+    global $BASE_URL_ROOT;
+    if (!isset($_SESSION['id'])) {
+        // Pas connecté -> redirection vers la connexion
+        header('Location: ' . $this->generateRedirectUrl('user', 'login', ['error' => urlencode('Accès refusé. Veuillez vous connecter.')]));
+        exit;
     }
     
+    // Utilisation de $_SESSION['role'] = 'admin' (standardisé avec EventController/SponsorController)
+    if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
+        // Pas Administrateur -> redirection vers la page d'accueil utilisateur
+        header('Location: ' . $this->generateRedirectUrl('event', 'list', ['error' => urlencode('Accès non autorisé. Vous n\'avez pas les droits d\'administration.')]));
+        exit;
+    }}
     public function index(): void {
         $this->checkAdminAccess();
 
