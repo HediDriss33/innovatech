@@ -1,0 +1,104 @@
+Structure du dossier pour le volume OS
+Le numéro de série du volume est 9CD7-D9F0
+C:.
+¦   arborescence.txt
+¦   index.php
+¦   
++---config
+¦       db.php
+¦       
++---controllers
+¦       auth_faceid.php
+¦       EventController.php
+¦       ParticipationController.php
+¦       SponsorController.php
+¦       UtilisateurC.php
+¦       
++---models
+¦       EventModel.php
+¦       ParticipationModel.php
+¦       SponsorModel.php
+¦       Utilisateur.php
+¦       
++---views
+    +---backend
+    ¦   ¦   admin-style.css
+    ¦   ¦   admin.php
+    ¦   ¦   ban_user.php
+    ¦   ¦   delete_user.php
+    ¦   ¦   update_user.php
+    ¦   ¦   
+    ¦   +---admin
+    ¦       ¦   dashboard.php
+    ¦       ¦   
+    ¦       +---events
+    ¦       ¦       edit.php
+    ¦       ¦       index.php
+    ¦       ¦       
+    ¦       +---participation
+    ¦       ¦       index.php
+    ¦       ¦       report.php
+    ¦       ¦       
+    ¦       +---sponsors
+    ¦               edit.php
+    ¦               index.php
+    ¦               
+    +---frontend
+        ¦   captcha.php
+        ¦   edit_profile.php
+        ¦   forgot_password.php
+        ¦   index.php
+        ¦   login.php
+        ¦   logout.php
+        ¦   profile.php
+        ¦   register.php
+        ¦   reset_password.php
+        ¦   style.css
+        ¦   
+        +---assets
+        ¦   +---css
+        ¦   ¦       style.css
+        ¦   ¦       
+        ¦   +---images
+        ¦   ¦       img1.png
+        ¦   ¦       img2.png
+        ¦   ¦       img3.png
+        ¦   ¦       img4.png
+        ¦   ¦       img5.png
+        ¦   ¦       img6.png
+        ¦   ¦       img_69203d8d3bc557.95858994.JPG
+        ¦   ¦       
+        ¦   +---js
+        ¦           script.js
+        ¦           
+        +---js
+        ¦   ¦   face-api.min.js
+        ¦   ¦   validation.js
+        ¦   ¦   
+        ¦   +---models
+        ¦           face_landmark_68_model-shard1
+        ¦           face_landmark_68_model-weights_manifest.json
+        ¦           face_recognition_model-shard1
+        ¦           face_recognition_model-shard2
+        ¦           face_recognition_model-weights_manifest.json
+        ¦           ssd_mobilenetv1_model-shard1
+        ¦           ssd_mobilenetv1_model-shard2
+        ¦           ssd_mobilenetv1_model-weights_manifest.json
+        ¦           
+        +---partials
+        ¦       header.php
+        ¦       
+        +---uploads
+        ¦       69287a6ac1838.png
+        ¦       69287ec67a0f5.png
+        ¦       69287f8146fa2.png
+        ¦       69287f8a88adb.png
+        ¦       69297b55292b8.png
+        ¦       6932a43285e76.png
+        ¦       6932af4eba81c.png
+        ¦       6932b03392ba5.png
+        ¦       693b0345c5fff.jpg
+        ¦       
+        +---user
+                participate.php
+                

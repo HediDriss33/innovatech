@@ -624,4 +624,25 @@
   background: hsl(var(--secondary) / 0.8);
   border-color: hsl(var(--primary));
   box-shadow: 0 0 5px hsl(var(--primary) / 0.4);
+<<<<<<< HEAD
+}
+
+/* --- CORRECTIF NAVIGATION FIXE --- */
+body {
+    /* Augmente la marge pour être sûr que rien ne soit caché */
+    padding-top: 120px !important; 
+}
+
+/* On s'assure que le conteneur du post n'est pas en absolute */
+.post-detail-container {
+    position: relative;
+    z-index: 10;
+    margin-top: 20px;
+}
+
+/* Le lien "Retour au forum" doit être bien visible */
+.back-link {
+    margin-bottom: 2rem;
+    display: block;
+>>>>>>> e1e44d3 (Integration Forum)
 }

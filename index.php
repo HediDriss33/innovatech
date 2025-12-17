@@ -19,8 +19,44 @@ require_once $db_config_path;
 global $pdo; 
 $BASE_URL = "/innova_tech/";
 
+<<<<<<< HEAD
 
 // --- TON AUTOLOADER ---
+=======
+// --- SECTION FORUM (TON AJOUT) ---
+// On intercepte l'entité 'forum' avant que le reste du système ne se lance
+$entity = $_POST['entity'] ?? $_GET['entity'] ?? 'dashboard';
+$action = $_POST['action'] ?? $_GET['action'] ?? 'index';
+
+if (strtolower($entity) === 'forum') {
+    require_once 'controllers/ForumController.php';
+    $forumController = new ForumController();
+    
+    if (method_exists($forumController, $action)) {
+        // Liste des actions nécessitant un ID en paramètre
+        $with_id = ['show', 'summarizePost', 'addComment', 'deleteComment', 'editPost', 'updatePost', 'reportPost', 'likePost'];
+        
+        // On récupère l'ID qu'il vienne de l'URL (GET) ou d'un formulaire/AJAX (POST)
+        $id = $_GET['id'] ?? $_POST['id'] ?? null;
+
+        if (in_array($action, $with_id) && $id !== null) {
+            // Cas spécial pour likePost qui attend 2 arguments
+            if ($action === 'likePost') {
+                $status = $_GET['status'] ?? $_POST['status'] ?? null;
+                $forumController->likePost((int)$id, $status);
+            } else {
+                $forumController->$action($id);
+            }
+        } else {
+            $forumController->$action();
+        }
+        exit(); // Arrêt impératif pour ne pas charger le code des collègues
+    }
+}
+// ---------------------------------
+
+// --- AUTOLOADER DES COLLÈGUES ---
+>>>>>>> e1e44d3 (Integration Forum)
 spl_autoload_register(function ($className) use ($BASE_PATH) {
     $file = str_replace('\\', DIRECTORY_SEPARATOR, $className) . '.php';
     $path = $BASE_PATH . DIRECTORY_SEPARATOR . $file; 
@@ -47,10 +83,13 @@ $eventModel = class_exists('models\EventModel') ? new \models\EventModel($pdo) :
 $sponsorModel = class_exists('models\SponsorModel') ? new \models\SponsorModel($pdo) : null;
 $participationModel = class_exists('models\ParticipationModel') ? new \models\ParticipationModel($pdo) : null;
 
+<<<<<<< HEAD
 // --- ROUTAGE ---
 $entity = $_POST['entity'] ?? $_GET['entity'] ?? 'dashboard';
 $action = $_POST['action'] ?? $_GET['action'] ?? 'adminIndex'; 
 
+=======
+>>>>>>> e1e44d3 (Integration Forum)
 try {
     if (strtolower($entity) === 'dashboard') {
         $controllerClass = 'controllers\EventController';
@@ -62,7 +101,10 @@ try {
     }
     
     $fallbackToEvent = false;
+<<<<<<< HEAD
 
+=======
+>>>>>>> e1e44d3 (Integration Forum)
     if (!class_exists($controllerClass)) {
         $shortControllerClass = ucfirst(strtolower($entity)) . 'Controller';
         if (!class_exists($shortControllerClass)) {
@@ -81,6 +123,7 @@ try {
         $action = 'index'; 
     }
 
+<<<<<<< HEAD
     // --- RÉSOLUTION DE L'ERREUR D'ARGUMENTS ---
     // Si c'est UtilisateurC, on passe uniquement PDO et le PATH
     if ($controllerClass === 'controllers\UtilisateurC' || $controllerClass === 'UtilisateurC') {
@@ -95,6 +138,13 @@ try {
             $sponsorModel, 
             $participationModel
         ); 
+=======
+    if ($controllerClass === 'controllers\UtilisateurC' || $controllerClass === 'UtilisateurC') {
+        $controller = new $controllerClass($pdo, $BASE_PATH);
+    } else {
+        // Note: L'ordre des arguments doit correspondre au constructeur des collègues
+        $controller = new $controllerClass($pdo, $BASE_PATH, $eventModel, $sponsorModel, $participationModel); 
+>>>>>>> e1e44d3 (Integration Forum)
     }
 
     if (!method_exists($controller, $action)) {
@@ -108,6 +158,7 @@ try {
     die("<h1>❌ Erreur Système</h1><p>" . $e->getMessage() . "</p>");
 }
 
+<<<<<<< HEAD
 // --- CLASSE UTILISATEURC ---
 class UtilisateurC {
     private \PDO $pdo;
@@ -125,6 +176,16 @@ class UtilisateurC {
         exit();
     }
 
+=======
+// --- CLASSE UTILISATEURC (Intégrée) ---
+class UtilisateurC {
+    private \PDO $pdo;
+    private string $project_root_path;
+    public function __construct(\PDO $pdo, string $project_root_path) {
+        $this->pdo = $pdo;
+        $this->project_root_path = $project_root_path;
+    }
+>>>>>>> e1e44d3 (Integration Forum)
     public function login() {
         require_once $this->project_root_path . '/views/frontend/login.php';
     }

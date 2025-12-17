@@ -1,4 +1,5 @@
 <?php
+<<<<<<< HEAD
 include __DIR__ . '/partials/header.php';
 /**
  * Vue : Accueil (Frontend)
@@ -63,3 +64,81 @@ include __DIR__ . '/partials/header.php';
 
 </body>
 </html>
+
+declare(strict_types=1);
+
+// 1. Gestion des sessions et du tampon de sortie
+if (ob_get_length() === 0) ob_start();
+if (session_status() === PHP_SESSION_NONE) session_start();
+
+
+
+// 2. Chemins : remonte de 2 niveaux pour la config
+$BASE_PATH = dirname(__DIR__, 2); 
+
+// Inclusion de la base de données
+require_once $BASE_PATH . '/config/db.php';
+
+// 3. Récupération des paramètres de navigation
+$entity = $_GET['entity'] ?? '';
+$action = $_GET['action'] ?? 'index';
+
+// ---------------------------------------------------------
+// SECTION ROUTAGE FORUM
+// ---------------------------------------------------------
+if ($entity === 'forum') {
+    require_once $BASE_PATH . '/controllers/ForumController.php';
+    $forumController = new ForumController();
+
+    if (method_exists($forumController, $action)) {
+        $with_id = ['show', 'summarizePost', 'addComment', 'deleteComment', 'editPost', 'updatePost', 'reportPost', 'likePost'];
+        $id = $_GET['id'] ?? $_POST['id'] ?? null;
+
+        if (in_array($action, $with_id) && $id !== null) {
+            if ($action === 'likePost') {
+                $status = $_GET['status'] ?? $_POST['status'] ?? null;
+                $forumController->likePost((int)$id, $status);
+            } else {
+                $forumController->$action($id);
+            }
+        } else {
+            $forumController->$action();
+        }
+        exit(); 
+    }
+}
+
+// ---------------------------------------------------------
+// SECTION ACCUEIL PAR DÉFAUT
+// ---------------------------------------------------------
+$headerPath = __DIR__ . DIRECTORY_SEPARATOR . 'partials' . DIRECTORY_SEPARATOR . 'header.php';
+if (file_exists($headerPath)) {
+    include $headerPath;
+}
+?>
+
+<link rel="stylesheet" href="assets/css/style.css">
+
+<main class="container">
+    <section class="hero" style="padding: 5rem 0; text-align: center;">
+        <h1 class="glow-text" style="font-size: 3.5rem; margin-bottom: 1rem; color: #00ff88;">InnovaTech</h1>
+        <p style="color: #00ff88;">Connecté en tant que : <?php echo $_SESSION['nom']; ?></p>
+        
+        <p style="font-size: 1.2rem; color: #ccc; max-width: 600px; margin: 0 auto 2rem;">
+            La plateforme d'innovation collaborative. Découvrez nos événements et participez à la communauté.
+        </p>
+        
+        <div style="display: flex; gap: 20px; justify-content: center;">
+            <a href="index.php?entity=forum&action=index" class="cta-button hover-glow" 
+               style="background: #00ff88; color: black; padding: 15px 30px; border-radius: 8px; text-decoration: none; font-weight: bold;">
+               Explorer le Forum
+            </a>
+            
+            <a href="/innova_tech/index.php?entity=event&action=list" class="cta-button-outline" 
+               style="border: 1px solid #00ff88; color: #00ff88; padding: 15px 30px; border-radius: 8px; text-decoration: none;">
+               Voir les Événements
+            </a>
+        </div>
+    </section>
+</main>
+>>>>>>> e1e44d3 (Integration Forum)
