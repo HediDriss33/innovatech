@@ -9,8 +9,18 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
 }
 
 $userC = new UtilisateurC();
-$listeJoueurs = $userC->afficherJoueurs();
+
+// --- LOGIQUE DE RECHERCHE ---
+if (isset($_GET['search']) && !empty($_GET['search'])) {
+    // Si une recherche est faite
+    $listeJoueurs = $userC->rechercherJoueurs($_GET['filter'], $_GET['search']);
+} else {
+    // Sinon, affichage normal
+    $listeJoueurs = $userC->afficherJoueurs();
+}
+
 $nombreJoueurs = $userC->countJoueurs();
+$nombreBannis = $userC->countBannedUsers();
 ?>
 
 <!DOCTYPE html>
@@ -23,40 +33,83 @@ $nombreJoueurs = $userC->countJoueurs();
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     
     <style>
-        /* Style MODIFIÉ pour la carte (Plus petite) */
-        .stats-container {
+        /* --- Styles CSS pour la Recherche --- */
+        .table-header {
             display: flex;
-            justify-content: center;
-            margin-bottom: 2rem;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 15px;
         }
-        .big-stat-card {
-            text-align: center;
-            padding: 1.5rem 3rem; /* Réduit (avant: 3rem 5rem) */
-            border: 1px solid hsl(var(--primary)); /* Bordure plus fine */
-            box-shadow: 0 0 15px hsl(var(--primary) / 0.15);
-            border-radius: var(--radius-lg);
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 5px;
+            border-radius: var(--radius);
+            border: 1px solid hsl(var(--card-border));
         }
-        .big-stat-card i {
-            font-size: 2rem !important; /* Icône plus petite */
-            margin-bottom: 0.5rem !important;
-        }
-        .big-stat-card h2 {
-            font-size: 2.5rem; /* Texte plus petit (avant: 4rem) */
-            margin: 0;
-            color: hsl(var(--primary));
-        }
-        .big-stat-card p {
-            font-size: 1rem; /* Texte plus petit */
+
+        .search-select, .search-input {
+            background: transparent;
+            border: none;
             color: white;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-top: 5px;
+            padding: 8px 12px;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .search-select {
+            border-right: 1px solid hsl(var(--card-border));
+            color: hsl(var(--primary));
+            cursor: pointer;
         }
         
-        /* Effet de défilement fluide */
-        html {
-            scroll-behavior: smooth;
+        .search-select option {
+            background-color: hsl(var(--card));
+            color: white;
         }
+
+        .search-btn {
+            background: hsl(var(--primary));
+            color: hsl(var(--primary-foreground));
+            border: none;
+            padding: 0 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .search-btn:hover {
+            box-shadow: 0 0 10px hsl(var(--primary) / 0.5);
+        }
+
+        .reset-btn {
+            display: flex;
+            align-items: center;
+            color: hsl(var(--destructive));
+            text-decoration: none;
+            padding: 0 10px;
+            font-size: 1.2rem;
+        }
+
+        .stats-container { display: flex; justify-content: center; gap: 20px; margin-bottom: 2rem; }
+        .big-stat-card { text-align: center; padding: 1.5rem 3rem; border: 1px solid hsl(var(--primary)); border-radius: 1.5rem; }
+        .big-stat-card h2 { font-size: 2.5rem; margin: 0; color: hsl(var(--primary)); }
+        .big-stat-card p { font-size: 1rem; color: white; margin-top: 5px; }
+        html { scroll-behavior: smooth; }
+        
+        /* Petit badge pour le statut */
+        .status-badge {
+            font-size: 0.8rem;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+        .status-active { background: rgba(0, 255, 157, 0.1); color: #00ff9d; border: 1px solid #00ff9d; }
+        .status-banned { background: rgba(255, 68, 68, 0.1); color: #ff4444; border: 1px solid #ff4444; }
     </style>
 </head>
 <body class="admin-body">
@@ -69,8 +122,6 @@ $nombreJoueurs = $userC->countJoueurs();
         <nav class="sidebar-nav">
             <ul>
                 <li class="active"><a href="#"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
-                
-                <!-- NOUVEAU BOUTON QUI SCROLLE VERS LE TABLEAU -->
                 <li><a href="#liste-joueurs"><i class="fas fa-users"></i> Joueurs</a></li>
             </ul>
         </nav>
@@ -97,18 +148,45 @@ $nombreJoueurs = $userC->countJoueurs();
 
         <main class="admin-main">
             
-            <!-- Carte réduite -->
             <div class="stats-container">
                 <div class="glass-card big-stat-card hover-glow">
-                    <i class="fas fa-users" style="color:white;"></i>
+                    <i class="fas fa-users" style="color:white; font-size: 2rem;"></i>
                     <h2 class="glow-text"><?php echo $nombreJoueurs; ?></h2>
-                    <p>Joueurs</p>
+                    <p>Joueurs Total</p>
+                </div>
+                <div class="glass-card big-stat-card hover-glow" style="border-color: #ff4444;">
+                    <i class="fas fa-ban" style="color:#ff4444; font-size: 2rem;"></i>
+                    <h2 class="glow-text" style="color:#ff4444; text-shadow: 0 0 10px #ff4444;"><?php echo $nombreBannis; ?></h2>
+                    <p style="color:#ff4444;">Comptes Bannis</p>
                 </div>
             </div>
 
-            <!-- AJOUT DE L'ID POUR LE SCROLL -->
             <section id="liste-joueurs" class="data-table-section glass-card">
-                <h3 class="glow-text" style="margin-bottom: 1.5rem;">Liste des Joueurs</h3>
+                
+                <div class="table-header">
+                    <h3 class="glow-text" style="margin:0;">Liste des Joueurs</h3>
+                    
+                    <form method="GET" action="#liste-joueurs" class="search-form">
+                        <select name="filter" class="search-select">
+                            <option value="pseudo" <?php if(isset($_GET['filter']) && $_GET['filter'] == 'pseudo') echo 'selected'; ?>>Pseudo</option>
+                            <option value="email" <?php if(isset($_GET['filter']) && $_GET['filter'] == 'email') echo 'selected'; ?>>Email</option>
+                            <option value="niveau" <?php if(isset($_GET['filter']) && $_GET['filter'] == 'niveau') echo 'selected'; ?>>Niveau</option>
+                        </select>
+
+                        <input type="text" name="search" class="search-input" placeholder="Rechercher..." 
+                               value="<?php echo isset($_GET['search']) ? htmlspecialchars($_GET['search']) : ''; ?>">
+
+                        <button type="submit" class="search-btn">
+                            <i class="fas fa-search"></i>
+                        </button>
+
+                        <?php if(isset($_GET['search']) && !empty($_GET['search'])): ?>
+                            <a href="admin.php#liste-joueurs" class="reset-btn" title="Effacer la recherche">
+                                <i class="fas fa-times"></i>
+                            </a>
+                        <?php endif; ?>
+                    </form>
+                </div>
                 
                 <table class="data-table">
                     <thead>
@@ -116,10 +194,15 @@ $nombreJoueurs = $userC->countJoueurs();
                             <th>Pseudo</th>
                             <th>Email</th>
                             <th>Niveau</th>
+                            <th>Statut</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="result-area"> <!-- Ajout de l'ID pour le JS de recherche -->
+                    
+                    <!-- CORRECTION DE L'ERREUR PHP ICI -->
+                    <?php if (count($listeJoueurs) > 0): ?>
+                        
                         <?php foreach ($listeJoueurs as $joueur): ?>
                         <tr>
                             <td style="font-weight:bold; color:hsl(var(--primary));">
@@ -127,17 +210,99 @@ $nombreJoueurs = $userC->countJoueurs();
                             </td>
                             <td><?php echo htmlspecialchars($joueur['email']); ?></td>
                             <td><?php echo $joueur['niveau']; ?></td>
+                            
+                            <!-- J'ai ajouté cette colonne pour correspondre au header "Statut" -->
                             <td>
-                                <a href="update_user.php?id=<?php echo $joueur['id_utilisateur']; ?>" class="action-btn view"><i class="fas fa-edit"></i></a>
-                                <a href="delete_user.php?id=<?php echo $joueur['id_utilisateur']; ?>" class="action-btn delete" onclick="return confirm('Supprimer ?');"><i class="fas fa-trash"></i></a>
+                                <?php if (isset($joueur['is_banned']) && $joueur['is_banned'] == 1): ?>
+                                    <span class="status-badge status-banned">BANNI</span>
+                                <?php else: ?>
+                                    <span class="status-badge status-active">ACTIF</span>
+                                <?php endif; ?>
+                            </td>
+
+                            <td>
+                                <!-- Modifier -->
+                                <a href="update_user.php?id=<?php echo $joueur['id_utilisateur']; ?>" class="action-btn view" title="Modifier">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+
+                                <!-- Ban / Unban -->
+                                <?php if (isset($joueur['is_banned']) && $joueur['is_banned'] == 1): ?>
+                                    <a href="ban_user.php?id=<?php echo $joueur['id_utilisateur']; ?>&etat=0" 
+                                    class="action-btn" 
+                                    style="color: #00ff9d; margin-right: 5px;" 
+                                    title="Débannir">
+                                        <i class="fas fa-unlock"></i>
+                                    </a>
+                                <?php else: ?>
+                                    <a href="ban_user.php?id=<?php echo $joueur['id_utilisateur']; ?>&etat=1" 
+                                    class="action-btn" 
+                                    style="color: #ff4444; margin-right: 5px;" 
+                                    title="Bannir"
+                                    onclick="return confirm('Êtes-vous sûr de vouloir bannir cet utilisateur ?');">
+                                        <i class="fas fa-ban"></i>
+                                    </a>
+                                <?php endif; ?>
+
+                                <!-- Supprimer -->
+                                <a href="delete_user.php?id=<?php echo $joueur['id_utilisateur']; ?>" class="action-btn delete" onclick="return confirm('Supprimer définitivement ?');" title="Supprimer">
+                                    <i class="fas fa-trash"></i>
+                                </a>
                             </td>
                         </tr>
                         <?php endforeach; ?>
+
+                    <?php else: ?>
+                        <!-- LE ELSE EST MAINTENANT CORRECTEMENT PLACÉ -->
+                        <tr>
+                            <td colspan="5" style="text-align:center; padding: 2rem; color: hsl(var(--muted-foreground));">
+                                Aucun joueur trouvé.
+                            </td>
+                        </tr>
+                    <?php endif; ?>
+                    
                     </tbody>
                 </table>
             </section>
 
         </main>
     </div>
+    
+    <!-- Script pour la recherche AJAX -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const searchInput = document.querySelector('input[name="search"]');
+            const filterSelect = document.querySelector('select[name="filter"]');
+            const resultArea = document.getElementById('result-area');
+
+            // On vérifie si les éléments existent avant d'ajouter les écouteurs
+            if(searchInput && resultArea) {
+                
+                function performSearch() {
+                    const searchValue = searchInput.value;
+                    const filterValue = filterSelect.value;
+
+                    const formData = new FormData();
+                    formData.append('search', searchValue);
+                    formData.append('filter', filterValue);
+
+                    fetch('search_users.php', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => response.text())
+                    .then(html => {
+                        resultArea.innerHTML = html;
+                    })
+                    .catch(error => console.error('Erreur:', error));
+                }
+
+                // Recherche à chaque frappe
+                searchInput.addEventListener('keyup', performSearch);
+                // Recherche au changement de filtre
+                filterSelect.addEventListener('change', performSearch);
+            }
+        });
+    </script>
 </body>
 </html>
